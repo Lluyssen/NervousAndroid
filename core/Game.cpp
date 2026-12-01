@@ -36,12 +36,13 @@ std::optional<Game> Game::loadFromFile(const std::string& path, int* modeOut) {
 
     std::string tag, key;
     int version = 0, mode = 0, w = 0, h = 0;
-    int phase = 0, cur = 0, reloc = 0, hp0 = 0, hp1 = 0, placed = 0, win = -1;
+    int phaseValue = 0, cur = 0, reloc = 0, hp0 = 0, hp1 = 0;
+    int placed = 0, win = -1;
 
     if (!(f >> tag >> version) || tag != "NERVOUS_SAVE" || version != 1) return std::nullopt;
     if (!(f >> key >> mode)             || key != "mode")       return std::nullopt;
     if (!(f >> key >> w >> h)           || key != "size")       return std::nullopt;
-    if (!(f >> key >> phase)            || key != "phase")      return std::nullopt;
+    if (!(f >> key >> phaseValue)       || key != "phase")      return std::nullopt;
     if (!(f >> key >> cur)              || key != "current")    return std::nullopt;
     if (!(f >> key >> reloc)            || key != "relocating") return std::nullopt;
     if (!(f >> key >> hp0 >> hp1)       || key != "hp")         return std::nullopt;
@@ -49,29 +50,120 @@ std::optional<Game> Game::loadFromFile(const std::string& path, int* modeOut) {
     if (!(f >> key >> win)              || key != "winner")     return std::nullopt;
     if (!(f >> key)                     || key != "cells")      return std::nullopt;
 
-    if (phase < 0 || phase > static_cast<int>(Phase::GameOver)) return std::nullopt;
-    if (cur < 0 || cur > 1 || reloc < 0 || reloc > 1)           return std::nullopt;
+    if (phaseValue < 0 || phaseValue > static_cast<int>(Phase::GameOver) ||
+        cur < 0 || cur > 1 || reloc < 0 || reloc > 1 ||
+        (win != -1 && win != 0 && win != 1))
+        return std::nullopt;
 
     try {
-        Game g(w, h);   // valide la taille (15..100)
+        // Board vérifie la plage des dimensions avant toute allocation.
+        Game candidate(w, h);
         for (int y = 0; y < h; ++y)
             for (int x = 0; x < w; ++x) {
-                int c = 0;
-                if (!(f >> c) || c < 0 || c > static_cast<int>(Cell::Base2))
+                int cellValue = 0;
+                if (!(f >> cellValue) || cellValue < 0 ||
+                    cellValue > static_cast<int>(Cell::Base2))
                     return std::nullopt;
-                g.board_.set(x, y, static_cast<Cell>(c));
+                candidate.board_.set(x, y, static_cast<Cell>(cellValue));
             }
 
-        g.phase_      = static_cast<Phase>(phase);
-        g.current_    = static_cast<Player>(cur);
-        g.relocating_ = static_cast<Player>(reloc);
-        g.hp_[0]      = hp0;
-        g.hp_[1]      = hp1;
-        g.placed_     = placed;
-        if (win == 0 || win == 1) g.winner_ = static_cast<Player>(win);
+        candidate.phase_ = static_cast<Phase>(phaseValue);
+        candidate.current_ = static_cast<Player>(cur);
+        candidate.relocating_ = static_cast<Player>(reloc);
+        candidate.hp_[0] = hp0;
+        candidate.hp_[1] = hp1;
+        candidate.placed_ = placed;
+        if (win >= 0) candidate.winner_ = static_cast<Player>(win);
+
+        // Compter et vérifier la forme exacte des bases, pas seulement leur présence.
+        auto validBase = [&](Cell baseCell, bool expected) {
+            int count = 0, minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x)
+                    if (candidate.board_.get(x, y) == baseCell) {
+                        ++count;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+            if (!expected) return count == 0;
+            if (count != 4 || maxX - minX != 1 || maxY - minY != 1 ||
+                minX < 0 || minY < 0 || maxX >= w || maxY >= h)
+                return false;
+            for (int y = minY; y <= maxY; ++y)
+                for (int x = minX; x <= maxX; ++x)
+                    if (candidate.board_.get(x, y) != baseCell) return false;
+            return true;
+        };
+
+        const Phase phase = candidate.phase_;
+        int squareCount = 0;
+        int currentSquareCount = 0;
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const Cell cell = candidate.board_.get(x, y);
+                if (cell == Cell::Square1 || cell == Cell::Square2) {
+                    ++squareCount;
+                    if (cell == squareOf(candidate.current_)) ++currentSquareCount;
+                }
+            }
+        if (placed > squareCount || placed > currentSquareCount) return std::nullopt;
+
+        const bool setupP1 = phase == Phase::PlaceBaseP1;
+        const bool setupP2 = phase == Phase::PlaceBaseP2;
+        if (candidate.hp_[0] < 0 || candidate.hp_[0] > kMaxHitPoints ||
+            candidate.hp_[1] < 0 || candidate.hp_[1] > kMaxHitPoints ||
+            placed < 0 || placed > 2)
+            return std::nullopt;
+        if (setupP1 || setupP2) {
+            if (candidate.hp_[0] != 4 || candidate.hp_[1] != 4 ||
+                candidate.relocating_ != Player::One || placed != 0 || candidate.winner_.has_value() ||
+                !validBase(Cell::Base1, setupP2) || !validBase(Cell::Base2, false))
+                return std::nullopt;
+            if ((setupP1 && candidate.current_ != Player::One) ||
+                (setupP2 && candidate.current_ != Player::Two))
+                return std::nullopt;
+            // Aucun carré ne peut exister avant le placement initial des deux bases.
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x) {
+                    Cell c = candidate.board_.get(x, y);
+                    if (c == Cell::Square1 || c == Cell::Square2) return std::nullopt;
+                }
+        } else {
+            if (!validBase(Cell::Base1, true) || !validBase(Cell::Base2, true))
+                return std::nullopt;
+            if ((phase == Phase::PlaySquares && placed > 1) ||
+                (phase == Phase::RelocateBase && placed == 0))
+                return std::nullopt;
+            if (phase == Phase::PlaySquares &&
+                (rules::isEnclosed(candidate.board_, Player::One) ||
+                 rules::isEnclosed(candidate.board_, Player::Two)))
+                return std::nullopt;
+            if (phase == Phase::RelocateBase) {
+                const Player first = candidate.current_;
+                const Player second = opponent(first);
+                const bool firstEnclosed = rules::isEnclosed(candidate.board_, first);
+                const Player expectedRelocation = firstEnclosed ? first : second;
+                if (candidate.relocating_ != expectedRelocation ||
+                    !rules::isEnclosed(candidate.board_, candidate.relocating_) ||
+                    rules::legalRelocations(candidate.board_, candidate.relocating_).empty())
+                    return std::nullopt;
+            }
+            if (phase == Phase::GameOver) {
+                if (!candidate.winner_.has_value() ||
+                    candidate.hp_[static_cast<int>(*candidate.winner_)] == 0)
+                    return std::nullopt;
+                const int loserHp = candidate.hp_[static_cast<int>(opponent(*candidate.winner_))];
+                if ((candidate.hp_[0] == 0 || candidate.hp_[1] == 0) && loserHp != 0)
+                    return std::nullopt;
+            } else if (candidate.winner_.has_value() || candidate.hp_[0] == 0 || candidate.hp_[1] == 0) {
+                return std::nullopt;
+            }
+        }
 
         if (modeOut) *modeOut = mode;
-        return g;
+        return candidate;
     } catch (const std::exception&) {
         return std::nullopt;
     }
@@ -108,11 +200,7 @@ std::string describe(Result r) {
 // Construction / fin de partie
 // ---------------------------------------------------------------------------
 
-Game::Game(int width, int height) : board_(width, height) {
-    if (width < rules::kMinGrid || width > rules::kMaxGrid ||
-        height < rules::kMinGrid || height > rules::kMaxGrid)
-        throw std::invalid_argument("La grille doit faire entre 15x15 et 100x100.");
-}
+Game::Game(int width, int height) : board_(width, height) {}
 
 void Game::finish(Player winner) {
     winner_ = winner;
@@ -150,27 +238,25 @@ std::vector<Pos> Game::legalBaseRelocations() const {
 std::vector<Pos> Game::legalInitialBasePlacements() const {
     std::vector<Pos> out;
     Pos other;
-    bool hasOther = rules::findBase(board_, opponent(current_), &other);
+    const bool hasOther = rules::findBase(board_, opponent(current_), &other);
+    Board copy = board_;
     for (int y = 0; y + 1 < board_.height(); ++y)
         for (int x = 0; x + 1 < board_.width(); ++x) {
             Pos tl{x, y};
             if (!rules::baseAreaIsEmpty(board_, tl)) continue;
-            if (hasOther && rules::gapBetweenBases(tl, other) < rules::kMinBaseGap) continue;
+            if (hasOther && !rules::baseDistanceOk(tl, other, rules::kMinBaseGap)) continue;
 
-            Board copy = board_;
             for (int dy = 0; dy < 2; ++dy)
                 for (int dx = 0; dx < 2; ++dx)
                     copy.set(x + dx, y + dy, baseOf(current_));
-            if (!baseWouldBeReachable(copy, current_)) continue;
-
-            out.push_back(tl);
+            if (baseWouldBeReachable(copy, current_)) out.push_back(tl);
+            for (int dy = 0; dy < 2; ++dy)
+                for (int dx = 0; dx < 2; ++dx) copy.set(x + dx, y + dy, Cell::Empty);
         }
     return out;
 }
 
-// ---------------------------------------------------------------------------
 // Actions
-// ---------------------------------------------------------------------------
 
 Result Game::placeBase(Pos tl) {
     if (isOver()) return Result::GameOver;
@@ -180,7 +266,7 @@ Result Game::placeBase(Pos tl) {
 
     Pos other;
     if (rules::findBase(board_, opponent(current_), &other) &&
-        rules::gapBetweenBases(tl, other) < rules::kMinBaseGap)
+        !rules::baseDistanceOk(tl, other, rules::kMinBaseGap))
         return Result::BaseTooClose;
 
     Board copy = board_;
@@ -190,6 +276,17 @@ Result Game::placeBase(Pos tl) {
     if (!baseWouldBeReachable(copy, current_)) return Result::BaseNotAccessible;
 
     board_ = copy;
+
+    const int dmg = rules::damageForBase(board_, current_, tl);
+if (dmg > 0) {
+    int& enemyHp = hp_[static_cast<int>(opponent(current_))];
+    enemyHp -= dmg;
+    if (enemyHp <= 0) {
+        enemyHp = 0;
+        finish(current_);
+        return Result::Ok;
+    }
+}
 
     if (phase_ == Phase::PlaceBaseP1) {
         phase_ = Phase::PlaceBaseP2;
@@ -215,7 +312,7 @@ Result Game::placeSquare(Pos pos) {
     ++placed_;
 
     // R6 : dégâts immédiats sur la base adverse.
-    int dmg = rules::damageForPlacement(board_, current_, pos);
+    const int dmg = rules::damageForPlacement(board_, current_, pos);
     if (dmg > 0) {
         int& enemyHp = hp_[static_cast<int>(opponent(current_))];
         enemyHp -= dmg;
@@ -247,29 +344,40 @@ Result Game::relocateBase(Pos tl) {
     if (phase_ != Phase::RelocateBase) return Result::WrongPhase;
     if (!rules::baseFitsInBoard(board_, tl)) return Result::BaseOverlap;
 
+    const Player mover = relocating_;
     Pos oldBase, enemyBase;
-    rules::findBase(board_, relocating_, &oldBase);
-    rules::findBase(board_, opponent(relocating_), &enemyBase);
+    if (!rules::findBase(board_, mover, &oldBase)) return Result::WrongPhase;
+    if (!rules::findBase(board_, opponent(mover), &enemyBase)) return Result::WrongPhase;
 
     if (!rules::baseAreaIsEmpty(board_, tl)) return Result::BaseOverlap;
-    if (rules::gapBetweenBases(tl, enemyBase) < rules::kMinRelocateGap)
+    if (!rules::baseDistanceOk(tl, enemyBase, rules::kMinRelocateGap))
         return Result::BaseTooClose;
 
-    // L'ancienne base devient des carrés ordinaires, puis on pose la nouvelle base.
+    // L'ancienne base devient des carrés ordinaires, puis la nouvelle base est posée.
     Board copy = board_;
     for (int dy = 0; dy < 2; ++dy)
         for (int dx = 0; dx < 2; ++dx)
-            copy.set(oldBase.x + dx, oldBase.y + dy, squareOf(relocating_));
+            copy.set(oldBase.x + dx, oldBase.y + dy, squareOf(mover));
     for (int dy = 0; dy < 2; ++dy)
         for (int dx = 0; dx < 2; ++dx)
-            copy.set(tl.x + dx, tl.y + dy, baseOf(relocating_));
+            copy.set(tl.x + dx, tl.y + dy, baseOf(mover));
 
-    if (!rules::baseIsMutuallyReachable(copy, relocating_)) return Result::BaseNotAccessible;
+    if (!rules::baseIsMutuallyReachable(copy, mover)) return Result::BaseNotAccessible;
 
-    board_ = copy;   // déplacement validé, PV conservés
+    board_ = copy;
     phase_ = Phase::PlaySquares;
 
-    // Le joueur qui a déplacé reprend la main ; on revérifie les enfermements.
+    const int dmg = rules::damageForBase(board_, mover, tl);
+if (dmg > 0) {
+    int& enemyHp = hp_[static_cast<int>(opponent(mover))];
+    enemyHp -= dmg;
+    if (enemyHp <= 0) {
+        enemyHp = 0;
+        finish(mover);
+        return Result::Ok;
+    }
+}
+
     checkEnclosures();
     if (!isOver() && phase_ == Phase::PlaySquares) {
         if (placed_ >= 2) {
@@ -282,11 +390,14 @@ Result Game::relocateBase(Pos tl) {
     return Result::Ok;
 }
 
+// ---------------------------------------------------------------------------
 // Logique interne
+// ---------------------------------------------------------------------------
+
 void Game::checkEnclosures() {
-    // E1 : vérification après chaque pose, pour les deux bases.
+    // E1 : vérifié après chaque pose, pour les deux bases.
     // Une base doit être déplacée si l'adversaire ne peut plus l'atteindre.
-    Player order[2] = {current_, opponent(current_)};
+    const Player order[2] = {current_, opponent(current_)};
     for (Player p : order) {
         // Pas de vérification tant que les deux bases ne sont pas posées.
         if (!rules::findBase(board_, p, nullptr) ||

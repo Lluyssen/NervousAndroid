@@ -33,9 +33,6 @@ private:
     enum class AiLevel { Easy, Hard };
 
     // --- Etat general ---
-    bool dirty_ = true;                 // conserve pour compatibilite, non requis
-    std::vector<char> legalTlMask_;     // lookup O(1) : coin haut-gauche legal ?
-    std::vector<char> hintMask_;        // cases a marquer visuellement
 
     GameMode mode_       = GameMode::LocalOneVsOne;
     AiLevel  aiLevel_    = AiLevel::Easy;
@@ -64,7 +61,7 @@ private:
     // --- Helpers d'etat (point unique de verite) ---
     Player currentActor() const;        // joueur qui doit agir (gere RelocateBase)
     bool   isComputerTurn() const;      // vrai si c'est a l'ordinateur de jouer
-    void   afterStateChange(Result r);  // message + recalcul du cache apres coup
+    void   afterStateChange(Result r);  // message + invalidation du cache visuel
 
     // --- IA ---
     std::mt19937 rng_{std::random_device{}()};
@@ -80,9 +77,11 @@ private:
     void applyAiMove();
     void fallbackAiMove();               // coup legal aleatoire (IA facile / secours)
 
-    // --- Cache des coups legaux ---
-    void rebuildCache();                 // appeler uniquement apres un changement d'etat
-    bool findLegalTl(Pos click, Pos* out) const;
+    // Caches visuels : recalcules uniquement apres un changement d'etat,
+    // a partir des fonctions du core (source unique de verite).
+    void invalidateHighlightCache();
+    void rebuildHighlightCache();
+    bool cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const;
 
     // --- Evenements / rendu ---
     void handleEvent(const SDL_Event& e);
@@ -94,6 +93,12 @@ private:
     void drawHud();
 
     bool pixelToCell(float mx, float my, Pos* out) const;
+    void visibleCellBounds(int* x0, int* y0, int* x1, int* y1) const;
+    void clampView();
+    void resetView();
+    void panView(float dx, float dy);
+    float cellScreenX(int x) const;
+    float cellScreenY(int y) const;
     void setMessage(const std::string& m) { message_ = m; }
 
     void syncHp();
@@ -102,7 +107,20 @@ private:
     SDL_Window*   window_   = nullptr;
     SDL_Renderer* renderer_ = nullptr;
 
-    int  cellSize_ = 24;
+    int  cellSize_ = 24; // taille actuelle d'une cellule en pixels (zoom)
+    float viewX_ = 0.f; // origine carte X, en pixels écran
+    float viewY_ = 0.f; // origine carte Y, relative au bas du HUD
+    bool panning_ = false;
+    float panLastX_ = 0.f, panLastY_ = 0.f;
+
+    // Masques du rendu, recalcules uniquement apres changement d'etat.
+    std::vector<unsigned char> highlightLegal_;      // ancrage ou case jouable
+    std::vector<unsigned char> highlightForbidden_;  // ancrage interdit par distance
+    bool highlightCacheDirty_ = true;
+    bool hasCachedHover_ = false;
+    Pos cachedMouseCell_ {-1, -1};
+    Pos cachedHover_ {-1, -1};       // resultat resolu (coin base ou case carree)
+    bool cachedHoverLegal_ = false;
     bool running_  = true;
     std::string message_;
 

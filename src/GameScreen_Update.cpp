@@ -13,7 +13,7 @@ bool GameScreen::isComputerTurn() const {
 
 void GameScreen::afterStateChange(Result r) {
     setMessage(describe(r));
-    rebuildCache();
+    if (r == Result::Ok) invalidateHighlightCache();
 }
 
 void GameScreen::startAiThinking() {
@@ -87,7 +87,7 @@ void GameScreen::fallbackAiMove() {
             break;
     }
 
-    // Garde-fou : tour en cours, rien joué, au moins une pose faite -> fin de tour.
+    // Garde-fou : tour en cours, rien joue, au moins une pose faite -> fin de tour.
     if (r != Result::Ok && game_.phase() == Phase::PlaySquares &&
         game_.placedThisTurn() >= 1) {
         r = game_.endTurn();
@@ -98,7 +98,7 @@ void GameScreen::fallbackAiMove() {
 
 void GameScreen::playComputerTurn() {
     if (aiLevel_ == AiLevel::Easy) {
-        // IA facile : coups légaux aléatoires, avec un délai pour qu'on les voie.
+        // IA facile : coups legaux aleatoires, avec un delai pour qu'on les voie.
         const Uint64 now = SDL_GetTicks();
         if (now - lastEasyMoveTicks_ < kEasyDelayMs) return;
         lastEasyMoveTicks_ = now;
@@ -111,60 +111,83 @@ void GameScreen::playComputerTurn() {
     else if (!aiBusy_.load()) startAiThinking();
 }
 
-void GameScreen::rebuildCache() {
-    const Board& b = game_.board();
-    const int W = b.width(), H = b.height();
-
-    std::vector<Pos> cells;
-    legalTlMask_.assign(static_cast<size_t>(W) * H, 0);
-    hintMask_.assign(static_cast<size_t>(W) * H, 0);
-
-    const Phase ph = game_.phase();
-    const bool isBase = (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 ||
-                         ph == Phase::RelocateBase);
-
-    switch (ph) {
-        case Phase::PlaceBaseP1:
-        case Phase::PlaceBaseP2:  cells = game_.legalInitialBasePlacements(); break;
-        case Phase::RelocateBase: cells = game_.legalBaseRelocations();       break;
-        case Phase::PlaySquares:  cells = game_.legalSquarePlacements();      break;
-        default: break;
-    }
-
-    for (const Pos& p : cells) {
-        if (p.x < 0 || p.y < 0 || p.x >= W || p.y >= H) continue;
-        legalTlMask_[static_cast<size_t>(p.y) * W + p.x] = 1;
-
-        if (isBase) {
-            // Une base couvre 2x2 : on marque les 4 cases.
-            for (int dy = 0; dy < 2; ++dy)
-                for (int dx = 0; dx < 2; ++dx) {
-                    const int cx = p.x + dx, cy = p.y + dy;
-                    if (cx < W && cy < H)
-                        hintMask_[static_cast<size_t>(cy) * W + cx] = 1;
-                }
-        } else {
-            hintMask_[static_cast<size_t>(p.y) * W + p.x] = 1;
-        }
-    }
+void GameScreen::invalidateHighlightCache() {
+    highlightCacheDirty_ = true;
+    hasCachedHover_ = false;
+    cachedMouseCell_ = Pos{-1, -1};
+    cachedHover_ = Pos{-1, -1};
 }
 
-bool GameScreen::findLegalTl(Pos click, Pos* out) const {
+bool GameScreen::cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const {
+    // Une base 2x2 contenant la case survolee a son coin haut-gauche dans
+    // {cell-1, cell}. On retient le candidat legal dont le centre est le plus
+    // proche du curseur.
     const int W = game_.board().width(), H = game_.board().height();
-    static constexpr int kOffsets[2] = {0, -1};
-    for (int dy : kOffsets)
-        for (int dx : kOffsets) {
-            const int tx = click.x + dx, ty = click.y + dy;
-            if (tx < 0 || ty < 0 || tx >= W || ty >= H) continue;
-            if (legalTlMask_[static_cast<size_t>(ty) * W + tx]) {
-                *out = Pos{tx, ty};
-                return true;
-            }
+    bool found = false;
+    int bestDist = 1 << 30;
+    for (int dy = -1; dy <= 0; ++dy)
+        for (int dx = -1; dx <= 0; ++dx) {
+            const int x = cell.x + dx, y = cell.y + dy;
+            if (x < 0 || y < 0 || x + 1 >= W || y + 1 >= H) continue;
+            if (!highlightLegal_[static_cast<size_t>(y) * W + x]) continue;
+            // Distance (doublee pour rester entiere) entre le curseur et le centre de la base.
+            const int dc = std::abs(2 * cell.x + 1 - (2 * x + 1))
+                         + std::abs(2 * cell.y + 1 - (2 * y + 1));
+            if (dc < bestDist) { bestDist = dc; *topLeft = Pos{x, y}; found = true; }
         }
-    return false;
+    return found;
+}
+
+void GameScreen::rebuildHighlightCache() {
+    const Board& b = game_.board();
+    const int W = b.width(), H = b.height();
+    const size_t N = static_cast<size_t>(W) * H;
+    highlightLegal_.assign(N, 0);
+    highlightForbidden_.assign(N, 0);
+
+    const Phase ph = game_.phase();
+    const Player actor = currentActor();
+
+    if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 ||
+        ph == Phase::RelocateBase) {
+        // Ancrages legaux : source unique = le core.
+        const std::vector<Pos> legal =
+            (ph == Phase::RelocateBase) ? game_.legalBaseRelocations()
+                                        : game_.legalInitialBasePlacements();
+        for (Pos p : legal)
+            highlightLegal_[static_cast<size_t>(p.y) * W + p.x] = 1;
+
+        // Zone interdite par distance : uniquement les ancrages LIBRES dont la
+        // base est trop pres de la base ennemie. Les ancrages occupes ou
+        // chevauchants ne sont jamais marques ici (ils ne sont pas "interdits
+        // par distance", ils sont simplement invalides).
+        Pos enemyBase;
+        if (rules::findBase(b, opponent(actor), &enemyBase)) {
+            const int minGap = (ph == Phase::RelocateBase)
+                                   ? rules::kMinRelocateGap
+                                   : rules::kMinBaseGap;
+            for (int y = 0; y + 1 < H; ++y)
+                for (int x = 0; x + 1 < W; ++x) {
+                    const Pos tl{x, y};
+                    if (!rules::baseAreaIsEmpty(b, tl)) continue;
+                    const int g = rules::gapBetweenBases(tl, enemyBase);
+                    if (g >= 0 && g < minGap)
+                        highlightForbidden_[static_cast<size_t>(y) * W + x] = 1;
+                }
+        }
+    } else if (ph == Phase::PlaySquares) {
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x)
+                if (rules::canPlaceSquare(b, actor, Pos{x, y}, nullptr))
+                    highlightLegal_[static_cast<size_t>(y) * W + x] = 1;
+    }
+
+    highlightCacheDirty_ = false;
+    hasCachedHover_ = false;
 }
 
 void GameScreen::syncHp() {
+    invalidateHighlightCache();
     maxHp_ = std::max(1, std::max(game_.hp(Player::One), game_.hp(Player::Two)));
     prevHp_[0] = game_.hp(Player::One);
     prevHp_[1] = game_.hp(Player::Two);

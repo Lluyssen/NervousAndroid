@@ -3,6 +3,11 @@
 
 namespace ng {
 
+// Bornes partagées pour toutes les grilles du jeu.
+constexpr int kMinGridDimension = 15;
+constexpr int kMaxGridDimension = 100;
+constexpr int kMaxHitPoints = 4;
+
 // Les deux joueurs. J1 = rouge, J2 = bleu (R54).
     enum class Player { One = 0, Two = 1 };
 

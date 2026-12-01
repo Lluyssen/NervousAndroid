@@ -1,7 +1,7 @@
 CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o: \
- /home/lino/Desktop/NervousAndroid/src/MenuScreen.cpp \
+ /home/lino/Desktop/tmp/NervousAndroid/src/MenuScreen.cpp \
  /usr/include/stdc-predef.h \
- /home/lino/Desktop/NervousAndroid/src/MenuScreen.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/MenuScreen.h \
  /usr/local/include/SDL3/SDL.h /usr/local/include/SDL3/SDL_stdinc.h \
  /usr/local/include/SDL3/SDL_platform_defines.h \
  /usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h /usr/include/string.h \
@@ -165,6 +165,7 @@ CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o: \
  /usr/include/c++/13/bits/memory_resource.h /usr/include/c++/13/cstddef \
  /usr/include/c++/13/bits/uses_allocator.h \
  /usr/include/c++/13/bits/uses_allocator_args.h /usr/include/c++/13/tuple \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../core/Types.h \
  /usr/include/c++/13/algorithm /usr/include/c++/13/bits/stl_algo.h \
  /usr/include/c++/13/bits/algorithmfwd.h \
  /usr/include/c++/13/bits/stl_heap.h \

@@ -8,10 +8,10 @@ namespace ng {
 // Fonctions de règles pures : elles lisent le plateau sans le modifier.
     namespace rules {
 
-        constexpr int kMinBaseGap = 5;        // R5 : 5 cases vides entre les bases au placement
-        constexpr int kMinRelocateGap = 4;    // R4x : 4 cases vides minimum au déplacement
-        constexpr int kMinGrid = 15;
-        constexpr int kMaxGrid = 100;
+        constexpr int kMinBaseGap = 4;        // règle demandée : 4 cases vides au placement initial
+        constexpr int kMinRelocateGap = 4;    // 4 cases vides minimum au déplacement
+        constexpr int kMinGrid = ::ng::kMinGridDimension;
+        constexpr int kMaxGrid = ::ng::kMaxGridDimension;
 
 // Base 2x2 dont (x,y) est le coin haut-gauche.
 // Vrai si les 4 cases sont dans la grille.
@@ -20,8 +20,8 @@ namespace ng {
 // Vrai si les 4 cases de la base (x,y)-(x+1,y+1) sont toutes vides.
         bool baseAreaIsEmpty(const Board& b, Pos topLeft);
 
-// Nombre de cases vides entre deux bases 2x2 (Chebyshev entre cases les plus proches, moins 1).
-// Exemple : bases côte à côte (aucun écart) -> 0.
+// Nombre de cases libres séparant les empreintes 2x2 : max(gx,gy) (Chebyshev).
+// Chevauchement -> -1; côte à côte sans case libre -> 0.
         int gapBetweenBases(Pos aTopLeft, Pos bTopLeft);
 
 // Traversée (R52/R53 + T1/T2).
@@ -59,6 +59,10 @@ bool floodReaches(const Board& b, Player from, Player target);
 
 // Test commun pour les bases : la nouvelle base de p doit ÃŠtre mutuellement atteignable.
 bool baseIsMutuallyReachable(const Board& b, Player p);
+
+bool baseDistanceOk(Pos a, Pos b, int minGap);
+
+int damageForBase(const Board& b, Player p, Pos tl);
 
     }  // namespace rules
 }  // namespace ng

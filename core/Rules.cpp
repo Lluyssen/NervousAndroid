@@ -1,5 +1,6 @@
 #include "Rules.h"
 #include <algorithm>
+#include <cstdint>
 #include <vector>
 
 namespace ng {
@@ -10,12 +11,10 @@ namespace {
 const int DX4[4] = {1, -1, 0, 0};
 const int DY4[4] = {0, 0, 1, -1};
 
-// Vrai si la case (x,y) est un carré (pas une base) de l'adversaire de p.
 bool isEnemySquare(const Board& b, Player p, int x, int y) {
     return b.inBounds(x, y) && b.isSquareOf(x, y, opponent(p));
 }
 
-// Vrai si (x,y) touche par un côté une case alliée (carré ou base) de p.
 bool touchesAllySide(const Board& b, Player p, int x, int y) {
     for (int d = 0; d < 4; ++d) {
         int nx = x + DX4[d], ny = y + DY4[d];
@@ -24,8 +23,6 @@ bool touchesAllySide(const Board& b, Player p, int x, int y) {
     return false;
 }
 
-// Épaisseur du mur adverse dans l'axe (dx,dy) : nombre de cases adverses
-// consécutives en partant de (wx,wy) dans la direction (dx,dy), inclus.
 int thicknessInAxis(const Board& b, Player p, int wx, int wy, int dx, int dy) {
     int count = 0;
     int x = wx, y = wy;
@@ -38,20 +35,26 @@ int thicknessInAxis(const Board& b, Player p, int wx, int wy, int dx, int dy) {
     return count;
 }
 
-// Traversée vers "target" dans la direction (dx,dy) : le mur est la case
-// (target - d), d'épaisseur exactement 1 dans l'axe, et la case derrière
-// le mur doit appartenir à p (R53).
 bool crossesThinWallFrom(const Board& b, Player p, Pos target, int dx, int dy) {
-    int wx = target.x - dx, wy = target.y - dy;   // case du mur
-    int bx = wx - dx,       by = wy - dy;         // case de départ, derrière le mur
+    int wx = target.x - dx, wy = target.y - dy;
+    int bx = wx - dx,       by = wy - dy;
     if (!b.inBounds(wx, wy) || !b.inBounds(bx, by)) return false;
     if (!isEnemySquare(b, p, wx, wy)) return false;
-
-    // Épaisseur exactement 1 : la case de départ ne doit pas être adverse.
     if (thicknessInAxis(b, p, wx, wy, -dx, -dy) != 1) return false;
     if (!b.isOwnedBy(bx, by, p)) return false;
-
     return touchesAllySide(b, p, wx, wy);
+}
+
+// Espace de travail réutilisé par floodReaches (un par thread).
+struct FloodWorkspace {
+    std::vector<Cell> cells;
+    std::vector<std::uint8_t> goal, queued;
+    std::vector<int> work;
+};
+
+FloodWorkspace& workspace() {
+    static thread_local FloodWorkspace ws;
+    return ws;
 }
 
 }  // namespace
@@ -68,16 +71,15 @@ bool baseAreaIsEmpty(const Board& b, Pos tl) {
 }
 
 int gapBetweenBases(Pos a, Pos bb) {
-    // Base A couvre [a.x, a.x+1] x [a.y, a.y+1] ; idem B.
     auto gap1d = [](int a0, int b0) {
         int a1 = a0 + 1, b1 = b0 + 1;
-        if (b0 > a1) return b0 - a1 - 1;   // B à droite/en bas de A
-        if (a0 > b1) return a0 - b1 - 1;   // A à droite/en bas de B
-        return -1;                         // chevauchement sur cet axe
+        if (b0 > a1) return b0 - a1 - 1;
+        if (a0 > b1) return a0 - b1 - 1;
+        return -1;
     };
     int gx = gap1d(a.x, bb.x);
     int gy = gap1d(a.y, bb.y);
-    if (gx < 0 && gy < 0) return -1;       // chevauchement
+    if (gx < 0 && gy < 0) return -1;
     return std::max(gx, gy);
 }
 
@@ -92,19 +94,14 @@ bool canPlaceSquare(const Board& b, Player p, Pos pos, Result* why) {
     if (!b.inBounds(pos)) return fail(Result::OutOfBounds);
     if (!b.isEmpty(pos.x, pos.y)) return fail(Result::OccupiedCell);
 
-    // Contact par un côté avec un allié (R19).
     if (touchesAllySide(b, p, pos.x, pos.y)) {
         if (why) *why = Result::Ok;
         return true;
     }
-
-    // Traversée d'un mur adverse d'une case (R53).
     if (canCrossInto(b, p, pos)) {
         if (why) *why = Result::Ok;
         return true;
     }
-
-    // Diagnostic : un mur adverse épais est-il adjacent ?
     for (int d = 0; d < 4; ++d) {
         int wx = pos.x - DX4[d], wy = pos.y - DY4[d];
         if (isEnemySquare(b, p, wx, wy)) {
@@ -116,7 +113,6 @@ bool canPlaceSquare(const Board& b, Player p, Pos pos, Result* why) {
 }
 
 int damageForPlacement(const Board& b, Player p, Pos pos) {
-    // R6 : un carré qui touche la base adverse (côté ou coin) lui inflige 1 dégât.
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx) {
             if (dx == 0 && dy == 0) continue;
@@ -136,71 +132,107 @@ bool findBase(const Board& b, Player p, Pos* tl) {
     return false;
 }
 
-// Vrai si la base de "target" est atteignable par l'adversaire (protégée).
 bool isBaseProtected(const Board& b, Player target) {
     return floodReaches(b, opponent(target), target);
 }
 
-// Vrai si la base de p est enfermée : aucun accès depuis l'extérieur.
-bool isEnclosed(const Board& b, Player p) {
-    return !isBaseProtected(b, p);
+bool isEnclosed(const Board& b, Player target) {
+    return !isBaseProtected(b, target);
 }
 
 bool floodReaches(const Board& b, Player from, Player target) {
-    const int W = b.width(), H = b.height();
+    const int W = b.width(), H = b.height(), N = W * H;
+    FloodWorkspace& ws = workspace();
 
-    // Cases vides touchant la base cible.
-    std::vector<char> goal(static_cast<size_t>(W) * H, 0);
-    bool anyGoal = false;
+    // Copie des cases dans le workspace (pas d'allocation après le premier appel).
+    ws.cells.resize(static_cast<size_t>(N));
+    ws.goal.assign(static_cast<size_t>(N), 0);
+    ws.queued.assign(static_cast<size_t>(N), 0);
+    ws.work.clear();
     for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+            ws.cells[static_cast<size_t>(y * W + x)] = b.get(x, y);
+
+    // Cases but : cases vides autour de la base cible. Recherche de la base
+    // cible en parcourant la grille une fois, puis périmètre seulement.
+    bool anyGoal = false;
+    const Cell targetCell = baseOf(target);
+    for (int y = 0; y < H; ++y) {
         for (int x = 0; x < W; ++x) {
-            if (!b.isEmpty(x, y)) continue;
-            for (int dy = -1; dy <= 1 && !goal[y * W + x]; ++dy)
+            if (ws.cells[static_cast<size_t>(y * W + x)] != targetCell) continue;
+            for (int dy = -1; dy <= 1; ++dy)
                 for (int dx = -1; dx <= 1; ++dx) {
-                    if (dx == 0 && dy == 0) continue;
-                    int nx = x + dx, ny = y + dy;
-                    if (b.inBounds(nx, ny) && b.get(nx, ny) == baseOf(target)) {
-                        goal[y * W + x] = 1;
-                        anyGoal = true;
-                        break;
+                    int gx = x + dx, gy = y + dy;
+                    if ((dx || dy) && gx >= 0 && gy >= 0 && gx < W && gy < H) {
+                        size_t i = static_cast<size_t>(gy * W + gx);
+                        if (ws.cells[i] == Cell::Empty) { ws.goal[i] = 1; anyGoal = true; }
                     }
                 }
         }
+    }
     if (!anyGoal) return false;
 
-    Board sim = b;
-    std::vector<char> queued(static_cast<size_t>(W) * H, 0);
-    std::vector<Pos> work;
+    const Cell mine = squareOf(from), enemy = squareOf(opponent(from));
+    const Cell enemyBase = baseOf(opponent(from));
+    const Cell ownBase = baseOf(from);
 
-    auto push = [&](int x, int y) {
-        if (!sim.inBounds(x, y) || queued[y * W + x]) return;
-        if (!sim.isEmpty(x, y)) return;
-        queued[y * W + x] = 1;
-        work.push_back(Pos{x, y});
+    auto inside = [&](int x, int y) { return x >= 0 && y >= 0 && x < W && y < H; };
+    auto cellAt = [&](int x, int y) { return ws.cells[static_cast<size_t>(y * W + x)]; };
+    auto own = [&](int x, int y) {
+        if (!inside(x, y)) return false;
+        Cell c = cellAt(x, y);
+        return c == mine || c == ownBase;
     };
-
-    // Graine : voisins (distance 1 et 2) de chaque case de 'from'.
+    auto enemySquare = [&](int x, int y) { return inside(x, y) && cellAt(x, y) == enemy; };
+    auto touches = [&](int x, int y) {
+        for (int d = 0; d < 4; ++d)
+            if (own(x + DX4[d], y + DY4[d])) return true;
+        return false;
+    };
+    auto canPlace = [&](int x, int y) {
+        if (!inside(x, y) || cellAt(x, y) != Cell::Empty) return false;
+        if (touches(x, y)) return true;
+        for (int d = 0; d < 4; ++d) {
+            int dx = DX4[d], dy = DY4[d];
+            int wx = x - dx, wy = y - dy, bx = wx - dx, by = wy - dy;
+            if (!inside(wx, wy) || !inside(bx, by) || !enemySquare(wx, wy)) continue;
+            int tx = wx, ty = wy, count = 0;
+            while (inside(tx, ty) && (cellAt(tx, ty) == enemy || cellAt(tx, ty) == enemyBase)) {
+                ++count; tx -= dx; ty -= dy;
+            }
+            if (count == 1 && own(bx, by) && touches(wx, wy)) return true;
+        }
+        return false;
+    };
+    auto push = [&](int x, int y) {
+        if (!inside(x, y)) return;
+        size_t i = static_cast<size_t>(y * W + x);
+        if (!ws.queued[i] && ws.cells[i] == Cell::Empty) {
+            ws.queued[i] = 1;
+            ws.work.push_back(static_cast<int>(i));
+        }
+    };
     auto pushAround = [&](int x, int y) {
         for (int d = 0; d < 4; ++d) {
-            push(x + DX4[d],     y + DY4[d]);
+            push(x + DX4[d], y + DY4[d]);
             push(x + 2 * DX4[d], y + 2 * DY4[d]);
         }
     };
+
     for (int y = 0; y < H; ++y)
         for (int x = 0; x < W; ++x)
-            if (sim.isOwnedBy(x, y, from)) pushAround(x, y);
+            if (own(x, y)) pushAround(x, y);
 
-    while (!work.empty()) {
-        Pos p = work.back();
-        work.pop_back();
-        queued[p.y * W + p.x] = 0;          // pourra être requeue si besoin
-
-        if (!sim.isEmpty(p.x, p.y)) continue;
-        if (!canPlaceSquare(sim, from, p, nullptr)) continue;
-        if (goal[p.y * W + p.x]) return true;
-
-        sim.set(p.x, p.y, squareOf(from));
-        pushAround(p.x, p.y);               // seules ces cases peuvent changer
+    while (!ws.work.empty()) {
+        int i = ws.work.back();
+        ws.work.pop_back();
+        ws.queued[static_cast<size_t>(i)] = 0;
+        if (ws.cells[static_cast<size_t>(i)] != Cell::Empty) continue;
+        int x = i % W, y = i / W;
+        if (!canPlace(x, y)) continue;
+        if (ws.goal[static_cast<size_t>(i)]) return true;
+        ws.cells[static_cast<size_t>(i)] = mine;
+        pushAround(x, y);
     }
     return false;
 }
@@ -218,35 +250,69 @@ std::vector<Pos> legalRelocations(const Board& b, Player p) {
     Pos enemyBase;
     if (!findBase(b, opponent(p), &enemyBase)) return result;
 
-    for (int y = 0; y + 1 < b.height(); ++y)
+    // Copie unique du plateau : le candidat est posé puis retiré à chaque tour.
+    Board copy = b;
+    for (int dy = 0; dy < 2; ++dy)
+        for (int dx = 0; dx < 2; ++dx)
+            copy.set(oldBase.x + dx, oldBase.y + dy, squareOf(p));
+
+    for (int y = 0; y + 1 < b.height(); ++y) {
         for (int x = 0; x + 1 < b.width(); ++x) {
             Pos tl{x, y};
-            // L'ancienne base ne compte pas comme case libre pour la nouvelle position.
             bool overlapsOld = (x < oldBase.x + 2 && x + 2 > oldBase.x &&
                                 y < oldBase.y + 2 && y + 2 > oldBase.y);
             if (overlapsOld) continue;
             if (!baseAreaIsEmpty(b, tl)) continue;
-            if (gapBetweenBases(tl, enemyBase) < kMinRelocateGap) continue;
+            if (!baseDistanceOk(tl, enemyBase, kMinRelocateGap)) continue;
 
-            // Même simulation que Game::relocateBase.
-            Board copy = b;
-            for (int dy = 0; dy < 2; ++dy)
-                for (int dx = 0; dx < 2; ++dx)
-                    copy.set(oldBase.x + dx, oldBase.y + dy, squareOf(p));
             for (int dy = 0; dy < 2; ++dy)
                 for (int dx = 0; dx < 2; ++dx)
                     copy.set(x + dx, y + dy, baseOf(p));
 
             if (baseIsMutuallyReachable(copy, p)) result.push_back(tl);
+
+            for (int dy = 0; dy < 2; ++dy)
+                for (int dx = 0; dx < 2; ++dx)
+                    copy.set(x + dx, y + dy, Cell::Empty);
         }
+    }
     return result;
 }
 
 bool hasAnyLegalPlacement(const Board& b, Player p) {
-    for (int y = 0; y < b.height(); ++y)
-        for (int x = 0; x < b.width(); ++x)
-            if (canPlaceSquare(b, p, Pos{x, y}, nullptr)) return true;
+    const int W = b.width(), H = b.height();
+    for (int y = 0; y < H; ++y) {
+        for (int x = 0; x < W; ++x) {
+            if (!b.isOwnedBy(x, y, p)) continue;
+            for (int d = 0; d < 4; ++d) {
+                for (int k = 1; k <= 2; ++k) {
+                    int nx = x + k * DX4[d], ny = y + k * DY4[d];
+                    if (!b.inBounds(nx, ny)) continue;
+                    if (canPlaceSquare(b, p, Pos{nx, ny}, nullptr)) return true;
+                }
+            }
+        }
+    }
     return false;
+}
+
+bool baseDistanceOk(Pos a, Pos b, int minGap) {
+    int g = gapBetweenBases(a, b);
+    return g >= minGap;   // g == -1 (chevauchement) est refusé car -1 < minGap
+}
+
+int damageForBase(const Board& b, Player p, Pos tl) {
+    int dmg = 0;
+    // Cases voisines par côté uniquement (pas de diagonales).
+    for (int x = 0; x < 2; ++x) {
+        if (b.inBounds(tl.x + x, tl.y - 1) && b.isSquareOf(tl.x + x, tl.y - 1, opponent(p))) ++dmg;
+        if (b.inBounds(tl.x + x, tl.y + 2) && b.isSquareOf(tl.x + x, tl.y + 2, opponent(p))) ++dmg;
+    }
+    for (int y = 0; y < 2; ++y) {
+        if (b.inBounds(tl.x - 1, tl.y + y) && b.isSquareOf(tl.x - 1, tl.y + y, opponent(p))) ++dmg;
+        if (b.inBounds(tl.x + 2, tl.y + y) && b.isSquareOf(tl.x + 2, tl.y + y, opponent(p))) ++dmg;
+    }
+    return dmg;
 }
 
 }  // namespace rules

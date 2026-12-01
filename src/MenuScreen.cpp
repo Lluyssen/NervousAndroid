@@ -1,4 +1,5 @@
 #include "MenuScreen.h"
+#include "../core/Types.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -33,18 +34,55 @@ bool MenuScreen::init() {
         return false;
     }
     SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
+    SDL_StartTextInput(window_);
     showPage(Page::Main);
     lastTicks_ = SDL_GetTicks();
     return true;
 }
 
+// Deux colonnes centrees : [ - ][ champ ][ + ] pour chacune.
+float MenuScreen::colX(Field f) const {
+    const float colW = kStepW + kStepGap + kFieldW + kStepGap + kStepW;
+    const float left = (kWinW - (2 * colW + kColGap)) / 2.f;
+    return f == Field::Width ? left : left + colW + kColGap;
+}
+
+bool MenuScreen::hitField(Field f, float mx, float my) const {
+    const float fx = colX(f) + kStepW + kStepGap;
+    return mx >= fx && mx <= fx + kFieldW && my >= kFieldY && my <= kFieldY + kFieldH;
+}
+
+bool MenuScreen::hitStep(Field f, int delta, float mx, float my) const {
+    const float x = delta < 0 ? colX(f) : colX(f) + kStepW + kStepGap + kFieldW + kStepGap;
+    return mx >= x && mx <= x + kStepW && my >= kFieldY && my <= kFieldY + kStepH;
+}
+
+void MenuScreen::stepField(Field f, int delta) {
+    std::string& d = (f == Field::Width) ? draftW_ : draftH_;
+    int v = 0;
+    if (!d.empty() && d.size() <= 3) v = std::stoi(d);
+    else v = (f == Field::Width) ? gridW_ : gridH_;   // repart de la taille actuelle
+    v = std::clamp(v + delta, kMinGridDimension, kMaxGridDimension);
+    d = std::to_string(v);
+    focus_ = f;
+    fresh_ = false;
+    sizeError_ = false;
+}
+
 void MenuScreen::showPage(Page p) {
+    if (p == Page::Size) {
+        focus_  = Field::Width;
+        draftW_ = std::to_string(gridW_);
+        draftH_ = std::to_string(gridH_);
+        sizeError_ = false;
+        fresh_ = true;
+    }
     page_ = p;
     selected_ = 0;
     hover_ = -1;
     buttonCount_ = 0;
 
-    const float bw = 400.f, bh = 78.f, gap = 18.f;
+    const float bw = 400.f, bh = 78.f, gap = 22.f;
     const float x = (kWinW - bw) / 2.f;
     float y = 190.f;
 
@@ -59,8 +97,9 @@ void MenuScreen::showPage(Page p) {
         b.isLoad = load;
         if (back) {
             const float rw = 200.f, rh = 50.f;
-            y += 10.f;
+            y += 8.f;
             b.x = (kWinW - rw) / 2.f; b.y = y; b.w = rw; b.h = rh;
+            y += rh + gap;
         } else {
             b.x = x; b.y = y; b.w = bw; b.h = bh;
             y += bh + gap;
@@ -74,28 +113,54 @@ void MenuScreen::showPage(Page p) {
         add("Offline", "Jouer sur cet ordinateur", GameMode::None, P(Page::Offline));
         add("Online",  "Jouer en reseau",          GameMode::None, P(Page::Online));
         break;
+
     case Page::Offline:
         add("1 contre 1", "Deux joueurs, meme ecran", GameMode::None, P(Page::NewOrLoad));
         add("Ordinateur", "Jouer contre l'IA",        GameMode::None, P(Page::Computer));
         add("< Retour", "", GameMode::None, P(Page::Main), true);
         break;
+
     case Page::Computer:
-        add("Ordinateur simplet", "IA facile",       GameMode::VsComputerEasy, -1);
-        add("Ordinateur expert",  "IA qui anticipe", GameMode::VsComputerHard, -1);
+        add("Simple", "IA facile",       GameMode::VsComputerEasy, -1);
+        add("Expert", "IA qui anticipe", GameMode::VsComputerHard, -1);
         add("< Retour", "", GameMode::None, P(Page::Offline), true);
         break;
+
     case Page::Online:
         add("Heberger",  "Creer la partie",        GameMode::None, P(Page::NewOrLoad));
         add("Rejoindre", "Se connecter a un hote", GameMode::Join, -1);
         add("< Retour", "", GameMode::None, P(Page::Main), true);
         break;
+
     case Page::NewOrLoad:
-        add("Nouvelle partie", "Repartir de zero", pendingMode_, -1);
+        add("Nouvelle partie", "Choisir la taille de la grille", GameMode::None, P(Page::Size));
         if (std::ifstream("save.txt").good())
             add("Charger", "Reprendre la partie", pendingMode_, -1, false, true);
         add("< Retour", "", GameMode::None,
             P(pendingMode_ == GameMode::Host ? Page::Online : Page::Offline), true);
         break;
+
+    case Page::Size: {
+        // Boutons placés sous les champs (y = 330 et suivants).
+        float by = 340.f;
+        Button lancer;
+        lancer.label = "Lancer la partie";
+        lancer.sub = "Valider la taille";
+        lancer.mode = pendingMode_;
+        lancer.goPage = -1;
+        lancer.x = x; lancer.y = by; lancer.w = bw; lancer.h = bh;
+        buttons_[buttonCount_++] = lancer;
+
+        by += bh + gap;
+        Button retour;
+        retour.label = "< Retour";
+        retour.mode = GameMode::None;
+        retour.goPage = P(Page::NewOrLoad);
+        retour.isBack = true;
+        retour.x = (kWinW - 200.f) / 2.f; retour.y = by; retour.w = 200.f; retour.h = 50.f;
+        buttons_[buttonCount_++] = retour;
+        break;
+    }
     }
 }
 
@@ -107,7 +172,29 @@ int MenuScreen::buttonAt(float mx, float my) const {
     return -1;
 }
 
+bool MenuScreen::commitSize() {
+    auto parse = [](const std::string& s, int& out) {
+        if (s.empty() || s.size() > 3) return false;
+        for (char c : s)
+            if (c < '0' || c > '9') return false;
+        int v = std::stoi(s);
+        if (v < kMinGridDimension || v > kMaxGridDimension) return false;
+        out = v;
+        return true;
+    };
+    int w = 0, h = 0;
+    if (!parse(draftW_, w) || !parse(draftH_, h)) return false;
+    gridW_ = w;
+    gridH_ = h;
+    return true;
+}
+
 void MenuScreen::activate(int i) {
+
+
+SDL_Log("Taille lancee : %d x %d (brouillons %s / %s)",
+        gridW_, gridH_, draftW_.c_str(), draftH_.c_str());
+        
     if (i < 0 || i >= buttonCount_) return;
     const Button b = buttons_[i];   // copie : showPage() reecrit le tableau
 
@@ -119,7 +206,15 @@ void MenuScreen::activate(int i) {
         showPage(static_cast<Page>(b.goPage));
         return;
     }
-    // Bouton final : lance la partie.
+
+    // Bouton final : sur la page Size, on valide la taille avant de lancer.
+    if (page_ == Page::Size && !b.isBack) {
+        if (!commitSize()) {
+            sizeError_ = true;
+            return;
+        }
+    }
+
     choice_ = b.mode;
     loadRequested_ = b.isLoad;
     running_ = false;
@@ -131,18 +226,67 @@ void MenuScreen::handleEvent(const SDL_Event& e) {
             choice_ = GameMode::None;
             running_ = false;
             break;
+
         case SDL_EVENT_MOUSE_MOTION: {
             int h = buttonAt(e.motion.x, e.motion.y);
             hover_ = h;
             if (h >= 0) selected_ = h;
             break;
         }
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-            if (e.button.button == SDL_BUTTON_LEFT)
-                activate(buttonAt(e.button.x, e.button.y));
+
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            if (e.button.button != SDL_BUTTON_LEFT) break;
+            const float mx = e.button.x, my = e.button.y;
+
+            if (page_ == Page::Size) {
+                for (Field f : {Field::Width, Field::Height}) {
+                    if (hitStep(f, -1, mx, my)) { stepField(f, -1); return; }
+                    if (hitStep(f, +1, mx, my)) { stepField(f, +1); return; }
+                    if (hitField(f, mx, my)) {
+                        focus_ = f;
+                        (f == Field::Width ? draftW_ : draftH_).clear();
+                        fresh_ = false;
+                        sizeError_ = false;
+                        return;
+                    }
+                }
+            }
+            activate(buttonAt(mx, my));
             break;
-        case SDL_EVENT_KEY_DOWN:
-            if (e.key.key == SDLK_ESCAPE) {
+        }
+
+        case SDL_EVENT_TEXT_INPUT:
+            if (page_ == Page::Size) {
+                std::string& d = (focus_ == Field::Width) ? draftW_ : draftH_;
+                for (char c : std::string(e.text.text)) {
+                    if (c < '0' || c > '9') continue;
+                    if (d.size() >= 3) break;
+                    d += c;
+                }
+                sizeError_ = false;
+            }
+            break;
+
+        case SDL_EVENT_KEY_DOWN: {
+            const SDL_Keycode k = e.key.key;
+
+            if (page_ == Page::Size) {
+                if (k == SDLK_TAB) {
+                    focus_ = (focus_ == Field::Width) ? Field::Height : Field::Width;
+                    fresh_ = true;
+                    return;
+                }
+                if (k == SDLK_UP)   { stepField(focus_, +1); return; }
+                if (k == SDLK_DOWN) { stepField(focus_, -1); return; }
+                if (k == SDLK_BACKSPACE) {
+                    std::string& d = (focus_ == Field::Width) ? draftW_ : draftH_;
+                    if (!d.empty()) d.pop_back();
+                    sizeError_ = false;
+                    return;
+                }
+            }
+
+            if (k == SDLK_ESCAPE) {
                 switch (page_) {
                     case Page::Main:
                         choice_ = GameMode::None;
@@ -159,15 +303,20 @@ void MenuScreen::handleEvent(const SDL_Event& e) {
                         showPage(pendingMode_ == GameMode::Host ? Page::Online
                                                                 : Page::Offline);
                         break;
+                    case Page::Size:
+                        showPage(Page::NewOrLoad);
+                        break;
                 }
             }
-            else if (e.key.key == SDLK_UP)
+            else if (k == SDLK_UP)
                 selected_ = (selected_ + buttonCount_ - 1) % buttonCount_;
-            else if (e.key.key == SDLK_DOWN)
+            else if (k == SDLK_DOWN)
                 selected_ = (selected_ + 1) % buttonCount_;
-            else if (e.key.key == SDLK_RETURN || e.key.key == SDLK_SPACE)
+            else if (k == SDLK_RETURN || k == SDLK_SPACE)
                 activate(selected_);
             break;
+        }
+
         default: break;
     }
 }
@@ -198,6 +347,33 @@ void MenuScreen::drawText(float x, float y, const std::string& s, float scale) {
     SDL_SetRenderScale(renderer_, 1.f, 1.f);
 }
 
+void MenuScreen::drawField(float x, float y, float w, const char* label,
+                           const std::string& value, bool focused) {
+    // Libelle au-dessus, bien detache du champ.
+    setColor(renderer_, kTextDim);
+    drawText(x, kLabelY, label, 1.5f);
+
+    setColor(renderer_, focused ? kPanelHi : kPanel);
+    drawRoundedRect(x, y, w, kFieldH, 10.f);
+    setColor(renderer_, focused ? kP1 : withAlpha(kP1, 110));
+    SDL_FRect border{x, y, w, kFieldH};
+    SDL_RenderRect(renderer_, &border);
+
+    setColor(renderer_, kText);
+    const float tw = static_cast<float>(value.size()) * 16.f;
+    drawText(x + (w - tw) * 0.5f, y + 16.f, value.empty() ? "_" : value, 2.0f);
+}
+
+void MenuScreen::drawStep(float x, float y, const char* symbol) {
+    setColor(renderer_, kPanel);
+    drawRoundedRect(x, y, kStepW, kStepH, 10.f);
+    setColor(renderer_, withAlpha(kP1, 150));
+    SDL_FRect b{x, y, kStepW, kStepH};
+    SDL_RenderRect(renderer_, &b);
+    setColor(renderer_, kText);
+    drawText(x + 14.f, y + 14.f, symbol, 2.5f);
+}
+
 void MenuScreen::render() {
     setColor(renderer_, kBg);
     SDL_RenderClear(renderer_);
@@ -222,8 +398,27 @@ void MenuScreen::render() {
         page_ == Page::Offline   ? "Jouer hors ligne" :
         page_ == Page::Computer  ? "Choisissez la difficulte" :
         page_ == Page::Online    ? "Heberger ou rejoindre" :
+        page_ == Page::Size      ? "Taille de la grille" :
                                    "Nouvelle partie ou reprise ?";
     centered(subtitle, 1.5f, 148, kTextDim);
+
+    // Page Size : champs, boutons - / + et message d'erreur.
+    if (page_ == Page::Size) {
+        for (Field f : {Field::Width, Field::Height}) {
+            const float cx = colX(f);
+            const char* label = (f == Field::Width) ? "Largeur" : "Hauteur";
+            const std::string& val = (f == Field::Width) ? draftW_ : draftH_;
+
+            drawStep(cx, kFieldY, "-");
+            drawField(cx + kStepW + kStepGap, kFieldY, kFieldW, label,
+                      val, focus_ == f);
+            drawStep(cx + kStepW + kStepGap + kFieldW + kStepGap, kFieldY, "+");
+        }
+        if (sizeError_)
+            centered("Valeurs entre 15 et 100", 1.4f, kErrorY, kP2);
+        else
+            centered("Saisir au clavier ou utiliser - / +", 1.2f, kErrorY, kTextDim);
+    }
 
     for (int i = 0; i < buttonCount_; ++i) {
         const Button& b = buttons_[i];
@@ -263,7 +458,7 @@ void MenuScreen::render() {
             drawText(b.x + 28, b.y + 48, b.sub, 1.5f);
         }
 
-        // Petite fleche sur les boutons qui ouvrent un sous-menu.
+        // Fleche sur les boutons qui ouvrent un sous-menu.
         if (opensSubmenu) {
             setColor(renderer_, sel ? kText : kTextDim);
             drawText(b.x + b.w - 40, b.y + 26, ">", 3.0f);
@@ -288,6 +483,7 @@ GameMode MenuScreen::run() {
         render();
         SDL_Delay(16);
     }
+    SDL_StopTextInput(window_);
     return choice_;
 }
 

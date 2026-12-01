@@ -31,8 +31,8 @@ void GameScreen::tryReconnect() {
     // On repart d'une partie vierge : le serveur va rejouer l'historique.
     const Board& b = game_.board();
     game_ = Game(b.width(), b.height());
+    invalidateHighlightCache();
     syncHp();
-    rebuildCache();
 
     net_ = std::move(fresh);
     connectionLost_ = false;
@@ -58,7 +58,10 @@ bool GameScreen::connectOnline(const std::string& host, int port) {
             if (m->type == net::MsgType::Welcome) {
                 myPlayer_ = m->you;
                 // Une partie chargee garde sa grille ; sinon on prend celle du serveur.
-                if (!resumed_) game_ = Game(m->width, m->height);
+                if (!resumed_) {
+                    game_ = Game(m->width, m->height);
+                    invalidateHighlightCache();
+                }
                 return true;
             }
         }
@@ -85,9 +88,9 @@ void GameScreen::pollNetwork() {
                     // Reprise : on part d'un etat vierge, les ACTION suivent.
                     myPlayer_ = m->you;
                     game_ = Game(m->width, m->height);
+                    invalidateHighlightCache();
                     syncHp();
-                    rebuildCache();
-                }
+                                }
                 break;   // sinon deja traite dans connectOnline
             case net::MsgType::Start: {
                 const bool wasReplay = replaying_;
@@ -100,8 +103,7 @@ void GameScreen::pollNetwork() {
                     setMessage(myPlayer_ == Player::One
                                    ? "A vous : placez votre base."
                                    : "L'adversaire place sa base.");
-                rebuildCache();
-                break;
+                            break;
             }
             case net::MsgType::ActionMsg:
                 afterStateChange(net::apply(game_, m->action));
@@ -144,12 +146,9 @@ void GameScreen::sendClick(Pos p) {
         case Phase::PlaySquares:
             a.kind = net::ActionKind::Square;
             break;
-        case Phase::RelocateBase: {
-            Pos tl;
+        case Phase::RelocateBase:
             a.kind = net::ActionKind::Relocate;
-            a.pos  = findLegalTl(p, &tl) ? tl : p;
             break;
-        }
         default:
             return;
     }
@@ -170,11 +169,12 @@ bool GameScreen::init() {
     const int w = std::max(b.width() * cellSize_, 560);
     const int h = b.height() * cellSize_ + static_cast<int>(kHudHeight);
 
-    if (!SDL_CreateWindowAndRenderer("NervousGAME", w, h, 0, &window_, &renderer_)) {
+    if (!SDL_CreateWindowAndRenderer("NervousGAME", w, h, SDL_WINDOW_RESIZABLE, &window_, &renderer_)) {
         SDL_Log("CreateWindow: %s", SDL_GetError());
         return false;
     }
     SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
+    resetView();
 
     syncHp();
     lastTicks_ = SDL_GetTicks();
@@ -185,7 +185,6 @@ bool GameScreen::init() {
     SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
     startTicks_ = SDL_GetTicks();
 
-    rebuildCache();
 
     if (online())
         setMessage("Connecte. En attente d'un adversaire...");
@@ -197,6 +196,53 @@ bool GameScreen::init() {
     // Un START deja arrive pendant la creation de la fenetre est traite ici.
     if (online()) pollNetwork();
     return true;
+}
+
+void GameScreen::clampView() {
+    if (!window_) return;
+    int winW = 0, winH = 0;
+    SDL_GetWindowSize(window_, &winW, &winH);
+    const float mapW = static_cast<float>(game_.board().width()) * cellSize_;
+    const float mapH = static_cast<float>(game_.board().height()) * cellSize_;
+    const float viewW = static_cast<float>(winW);
+    const float viewH = std::max(0.f, static_cast<float>(winH) - kHudHeight);
+    viewX_ = std::round(mapW <= viewW ? (viewW - mapW) * 0.5f
+                                  : std::clamp(viewX_, viewW - mapW, 0.f));
+viewY_ = std::round(mapH <= viewH ? (viewH - mapH) * 0.5f
+                                  : std::clamp(viewY_, viewH - mapH, 0.f));
+}
+
+void GameScreen::resetView() {
+    const Board& b = game_.board();
+    cellSize_ = std::max(6, std::min(28, 900 / std::max(b.width(), b.height())));
+    viewX_ = viewY_ = 0.f;
+    clampView();
+}
+
+void GameScreen::panView(float dx, float dy) {
+    viewX_ += dx;
+    viewY_ += dy;
+    clampView();
+    hasCachedHover_ = false;
+}
+
+float GameScreen::cellScreenX(int x) const {
+    return std::round(viewX_) + static_cast<float>(x) * cellSize_;
+}
+
+float GameScreen::cellScreenY(int y) const {
+    return kHudHeight + std::round(viewY_) + static_cast<float>(y) * cellSize_;
+}
+
+void GameScreen::visibleCellBounds(int* x0, int* y0, int* x1, int* y1) const {
+    int winW = 0, winH = 0;
+    SDL_GetWindowSize(window_, &winW, &winH);
+    const int W = game_.board().width(), H = game_.board().height();
+    // Inverse de cellScreenX/Y, avec une cellule de marge pour l'arrondi/clip.
+    *x0 = std::max(0, static_cast<int>(std::floor((0.f - viewX_) / cellSize_)) - 1);
+    *y0 = std::max(0, static_cast<int>(std::floor((0.f - viewY_) / cellSize_)) - 1);
+    *x1 = std::min(W, static_cast<int>(std::ceil((winW - viewX_) / cellSize_)) + 1);
+    *y1 = std::min(H, static_cast<int>(std::ceil((winH - kHudHeight - viewY_) / cellSize_)) + 1);
 }
 
 void GameScreen::setMode(GameMode m) {

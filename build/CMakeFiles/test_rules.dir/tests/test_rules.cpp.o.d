@@ -1,5 +1,5 @@
 CMakeFiles/test_rules.dir/tests/test_rules.cpp.o: \
- /home/lino/Desktop/NervousAndroid/tests/test_rules.cpp \
+ /home/lino/Desktop/tmp/NervousAndroid/tests/test_rules.cpp \
  /usr/include/stdc-predef.h /usr/include/c++/13/algorithm \
  /usr/include/c++/13/bits/stl_algobase.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
@@ -203,8 +203,8 @@ CMakeFiles/test_rules.dir/tests/test_rules.cpp.o: \
  /usr/include/c++/13/bits/random.tcc /usr/include/c++/13/numeric \
  /usr/include/c++/13/bits/stl_numeric.h \
  /usr/include/c++/13/pstl/glue_numeric_defs.h \
- /home/lino/Desktop/NervousAndroid/core/Game.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Game.h \
  /usr/include/c++/13/optional \
- /home/lino/Desktop/NervousAndroid/core/Board.h \
- /home/lino/Desktop/NervousAndroid/core/Types.h \
- /home/lino/Desktop/NervousAndroid/core/Rules.h
+ /home/lino/Desktop/tmp/NervousAndroid/core/Board.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Types.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Rules.h

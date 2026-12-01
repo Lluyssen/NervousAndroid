@@ -1,10 +1,35 @@
 #include <SDL3/SDL.h>
 #include <memory>
+#include <charconv>
+#include <cstring>
+#include <system_error>
 #include "MenuScreen.h"
 #include "GameScreen.h"
 #include "../core/Game.h"
 
-int main(int, char**) {
+int main(int argc, char** argv) {
+    int gridWidth = 20;
+    int gridHeight = 20;
+    if (argc != 1 && argc != 3) {
+        SDL_Log("Usage: %s [largeur hauteur] (15..100)", argv[0]);
+        return 2;
+    }
+    if (argc == 3) {
+        auto parseDimension = [](const char* text, int& value) {
+            const char* end = text + std::strlen(text);
+            const auto result = std::from_chars(text, end, value);
+            return result.ec == std::errc{} && result.ptr == end;
+        };
+        if (!parseDimension(argv[1], gridWidth) ||
+            !parseDimension(argv[2], gridHeight) ||
+            gridWidth < ng::rules::kMinGrid || gridWidth > ng::rules::kMaxGrid ||
+            gridHeight < ng::rules::kMinGrid || gridHeight > ng::rules::kMaxGrid) {
+            SDL_Log("Les dimensions doivent etre des entiers entre %d et %d.",
+                    ng::rules::kMinGrid, ng::rules::kMaxGrid);
+            return 2;
+        }
+    }
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init: %s", SDL_GetError());
         return 1;
@@ -13,12 +38,16 @@ int main(int, char**) {
     while (true) {
         ng::GameMode mode;
         bool load = false;
+        int menuW = gridWidth;
+        int menuH = gridHeight;
         {
             ng::MenuScreen menu;
             if (!menu.init()) break;
             mode = menu.run();
-            load = menu.wantsLoad();   // a lire avant la destruction du menu
-        }   // le menu est détruit ici : sa fenêtre se ferme avant celle du jeu
+            load = menu.wantsLoad();    // a lire avant la destruction du menu
+            menuW = menu.gridWidth();   // taille saisie dans le menu
+            menuH = menu.gridHeight();
+        }   // le menu est detruit ici : sa fenetre se ferme avant celle du jeu
 
         if (mode == ng::GameMode::None) break;   // quitter
 
@@ -26,7 +55,7 @@ int main(int, char**) {
 
         if (load) {
             // "Charger" : 1 contre 1 ou Heberger. Le mode choisi dans le menu
-            // (mode) fait foi ; le mode stocké dans la sauvegarde est ignoré.
+            // (mode) fait foi ; le mode stocke dans la sauvegarde est ignore.
             int savedMode = 0;
             auto loaded = ng::Game::loadFromFile("save.txt", &savedMode);
             if (!loaded) {
@@ -35,8 +64,9 @@ int main(int, char**) {
             }
             game = std::make_unique<ng::GameScreen>(std::move(*loaded), mode);
         } else {
-            game = std::make_unique<ng::GameScreen>(20, 20);
+            game = std::make_unique<ng::GameScreen>(menuW, menuH);
             game->setMode(mode);
+            SDL_Log("main: partie creee avec %d x %d", menuW, menuH);
         }
 
         // Reseau : Host et Join passent tous deux par connectOnline.

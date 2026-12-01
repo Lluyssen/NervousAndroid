@@ -78,7 +78,7 @@ private:
     Player current_ = Player::One;
     std::optional<Player> winner_;     // vide tant que personne n'a gagné
     Player relocating_ = Player::One;
-    int hp_[2] = {4, 4};
+    int hp_[2] = {kMaxHitPoints, kMaxHitPoints};
     int placed_ = 0;
 };
 

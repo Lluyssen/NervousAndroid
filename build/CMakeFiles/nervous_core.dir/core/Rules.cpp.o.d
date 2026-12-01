@@ -1,7 +1,7 @@
 CMakeFiles/nervous_core.dir/core/Rules.cpp.o: \
- /home/lino/Desktop/NervousAndroid/core/Rules.cpp \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp \
  /usr/include/stdc-predef.h \
- /home/lino/Desktop/NervousAndroid/core/Rules.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Rules.h \
  /usr/include/c++/13/vector /usr/include/c++/13/bits/requires_hosted.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
@@ -52,8 +52,8 @@ CMakeFiles/nervous_core.dir/core/Rules.cpp.o: \
  /usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h \
  /usr/include/c++/13/bits/uses_allocator.h \
  /usr/include/c++/13/bits/uses_allocator_args.h /usr/include/c++/13/tuple \
- /home/lino/Desktop/NervousAndroid/core/Board.h \
- /home/lino/Desktop/NervousAndroid/core/Types.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Board.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Types.h \
  /usr/include/c++/13/string /usr/include/c++/13/bits/stringfwd.h \
  /usr/include/c++/13/bits/char_traits.h \
  /usr/include/c++/13/bits/postypes.h /usr/include/c++/13/cwchar \
@@ -127,4 +127,7 @@ CMakeFiles/nervous_core.dir/core/Rules.cpp.o: \
  /usr/include/c++/13/bits/uniform_int_dist.h \
  /usr/include/c++/13/bits/stl_tempbuf.h \
  /usr/include/c++/13/pstl/glue_algorithm_defs.h \
- /usr/include/c++/13/pstl/execution_defs.h
+ /usr/include/c++/13/pstl/execution_defs.h /usr/include/c++/13/cstdint \
+ /usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h /usr/include/stdint.h \
+ /usr/include/x86_64-linux-gnu/bits/stdint-uintn.h \
+ /usr/include/x86_64-linux-gnu/bits/stdint-least.h

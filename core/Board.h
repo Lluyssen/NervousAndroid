@@ -7,6 +7,7 @@ namespace ng {
 // Plateau : grille 1D de cases (D2).
     class Board {
     public:
+        // Dimensions hors bornes : std::invalid_argument avant toute allocation.
         Board(int width, int height);
 
         int width() const { return w_; }

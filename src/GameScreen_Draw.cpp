@@ -46,30 +46,32 @@ void GameScreen::updateAnimations() {
 
 void GameScreen::drawGrid() {
     const Board& b = game_.board();
-    const float gap = (cellSize_ >= 12) ? 1.f : 0.f;
-    const float rad = (cellSize_ >= 16) ? 3.f : 0.f;
+    int x0, y0, x1, y1;
+    visibleCellBounds(&x0, &y0, &x1, &y1);
+    const int gap = (cellSize_ >= 12) ? 1 : 0;
+    const int rad = (cellSize_ >= 16) ? 3 : 0;
 
-    // Un seul parcours : fond de case puis liseret sur les bases.
-    for (int y = 0; y < b.height(); ++y) {
-        for (int x = 0; x < b.width(); ++x) {
-            const float fx = static_cast<float>(x * cellSize_);
-            const float fy = static_cast<float>(y * cellSize_) + kHudHeight;
-            const float sz = static_cast<float>(cellSize_) - gap;
+    const int ox = static_cast<int>(std::lround(viewX_));
+    const int oy = static_cast<int>(std::lround(kHudHeight + viewY_));
 
+    for (int y = y0; y < y1; ++y) {
+        for (int x = x0; x < x1; ++x) {
+            const int px = ox + x * cellSize_;
+            const int py = oy + y * cellSize_;
+            const int sz = cellSize_ - gap;
             const Cell c = b.get(Pos{x, y});
             if (c == squareOf(Player::One))      setColor(renderer_, kP1);
             else if (c == squareOf(Player::Two)) setColor(renderer_, kP2);
             else if (c == baseOf(Player::One))   setColor(renderer_, kP1Dark);
             else if (c == baseOf(Player::Two))   setColor(renderer_, kP2Dark);
             else                                 setColor(renderer_, kGridCell);
-            drawRoundedRect(fx, fy, sz, sz, rad);
+            drawRoundedRect(px, py, sz, sz, rad);
 
-            const bool b1 = (c == baseOf(Player::One));
-            const bool b2 = (c == baseOf(Player::Two));
-            if (b1 || b2) {
-                setColor(renderer_, withAlpha(b1 ? kP1 : kP2, 150));
-                const float m = std::max(1.f, cellSize_ * 0.18f);
-                SDL_FRect r{fx + m, fy + m, sz - 2 * m, sz - 2 * m};
+            if (c == baseOf(Player::One) || c == baseOf(Player::Two)) {
+                setColor(renderer_, withAlpha(c == baseOf(Player::One) ? kP1 : kP2, 150));
+                const int m = std::max(1, cellSize_ * 18 / 100);
+                SDL_FRect r{static_cast<float>(px + m), static_cast<float>(py + m),
+                            static_cast<float>(sz - 2 * m), static_cast<float>(sz - 2 * m)};
                 SDL_RenderFillRect(renderer_, &r);
             }
         }
@@ -80,74 +82,118 @@ void GameScreen::drawHighlights() {
     if (game_.phase() == Phase::GameOver) return;
     if (!canAct()) return;
 
-    const Board& b = game_.board();
-    const int W = b.width(), H = b.height();
-
-    const float pulse = 0.65f + 0.35f * std::sin(time_ * 4.f);
-    setColor(renderer_, withAlpha(kHint, static_cast<Uint8>(kHint.a * pulse + 40)));
-
-    for (int y = 0; y < H; ++y)
-        for (int x = 0; x < W; ++x) {
-            if (!hintMask_[static_cast<size_t>(y) * W + x]) continue;
-            const float m = cellSize_ * 0.30f;
-            drawRoundedRect(x * (float)cellSize_ + m,
-                            y * (float)cellSize_ + kHudHeight + m,
-                            cellSize_ - 2 * m, cellSize_ - 2 * m,
-                            (cellSize_ - 2 * m) * 0.5f);
-        }
-
-    // Aperçu sous la souris.
     const Phase ph = game_.phase();
     const bool isBase = (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 ||
                          ph == Phase::RelocateBase);
     const bool isSquare = (ph == Phase::PlaySquares);
     if (!isBase && !isSquare) return;
 
+    const Board& b = game_.board();
+    const int W = b.width(), H = b.height();
+    if (highlightCacheDirty_ || highlightLegal_.size() != static_cast<size_t>(W) * H)
+        rebuildHighlightCache();
+
+    int x0, y0, x1, y1;
+    visibleCellBounds(&x0, &y0, &x1, &y1);
+
+    // 1) Zone interdite par distance : rouge, uniquement sur les ancrages
+    //    trop proches de la base ennemie. Une base occupe 2x2 cases.
+    if (isBase) {
+        setColor(renderer_, kIllegal);
+        for (int y = y0; y < y1; ++y)
+            for (int x = x0; x < x1; ++x) {
+                if (!highlightForbidden_[static_cast<size_t>(y) * W + x]) continue;
+                SDL_FRect r{cellScreenX(x), cellScreenY(y),
+                            cellSize_ * 2 - 1.f, cellSize_ * 2 - 1.f};
+                SDL_RenderFillRect(renderer_, &r);
+            }
+    }
+
+    // 2) Marqueurs des positions légales (pose de carré).
+    if (isSquare) {
+        setColor(renderer_, kHint);
+        const float radius = std::max(1.f, std::min(3.5f, cellSize_ * 0.15f));
+        const int r = static_cast<int>(std::ceil(radius));
+        for (int y = y0; y < y1; ++y)
+            for (int x = x0; x < x1; ++x) {
+                if (!highlightLegal_[static_cast<size_t>(y) * W + x]) continue;
+                const float cx = cellScreenX(x) + cellSize_ * 0.5f;
+                const float cy = cellScreenY(y) + cellSize_ * 0.5f;
+                for (int dy = -r; dy <= r; ++dy) {
+                    const float inside = radius * radius - static_cast<float>(dy * dy);
+                    if (inside < 0.f) continue;
+                    const float hw = std::sqrt(inside);
+                    SDL_FRect dot{cx - hw, cy + dy, 2.f * hw + 1.f, 1.f};
+                    SDL_RenderFillRect(renderer_, &dot);
+                }
+            }
+    }
+
+    // 3) Survol.
     float mx, my;
     SDL_GetMouseState(&mx, &my);
     Pos hover;
-    if (!pixelToCell(mx, my, &hover)) return;
+    if (!pixelToCell(mx, my, &hover)) { hasCachedHover_ = false; return; }
+
+    if (!hasCachedHover_ || hover.x != cachedMouseCell_.x || hover.y != cachedMouseCell_.y) {
+        cachedMouseCell_ = hover;
+        cachedHover_ = hover;
+        cachedHoverLegal_ = false;
+        if (isBase) {
+            Pos tl;
+            cachedHoverLegal_ = cachedBaseTopLeftForCell(hover, &tl);
+            if (cachedHoverLegal_) cachedHover_ = tl;
+        } else {
+            cachedHoverLegal_ =
+                highlightLegal_[static_cast<size_t>(hover.y) * W + hover.x] != 0;
+        }
+        hasCachedHover_ = true;
+    }
 
     const Rgba pc = playerColor(currentActor());
-
     if (isBase) {
-        Pos tl;
-        if (findLegalTl(hover, &tl)) {
-            setColor(renderer_, withAlpha(pc, 150));
-            drawRoundedRect(tl.x * (float)cellSize_,
-                            tl.y * (float)cellSize_ + kHudHeight,
-                            cellSize_ * 2 - 1.f, cellSize_ * 2 - 1.f, 4.f);
+        // Survol d'une base : vert si légal, rouge si l'ancrage résolu est
+        // interdit par distance, rien sinon (refus pour accessibilité).
+        const Pos tl = cachedHover_;
+        const bool forbidden =
+            highlightForbidden_[static_cast<size_t>(tl.y) * W + tl.x] != 0;
+        SDL_FRect r{cellScreenX(tl.x), cellScreenY(tl.y),
+                    cellSize_ * 2 - 1.f, cellSize_ * 2 - 1.f};
+        if (cachedHoverLegal_) {
+            setColor(renderer_, withAlpha(pc, 115));
+            SDL_RenderFillRect(renderer_, &r);
             setColor(renderer_, Rgba{255, 255, 255, 120});
-            SDL_FRect o{tl.x * (float)cellSize_,
-                        tl.y * (float)cellSize_ + kHudHeight,
-                        cellSize_ * 2 - 1.f, cellSize_ * 2 - 1.f};
-            SDL_RenderRect(renderer_, &o);
-        } else {
+            SDL_RenderRect(renderer_, &r);
+        } else if (forbidden) {
             setColor(renderer_, kIllegal);
-            SDL_FRect r{hover.x * (float)cellSize_,
-                        hover.y * (float)cellSize_ + kHudHeight,
-                        cellSize_ - 1.f, cellSize_ - 1.f};
             SDL_RenderFillRect(renderer_, &r);
         }
-    } else {
-        const bool legal = hintMask_[static_cast<size_t>(hover.y) * W + hover.x] != 0;
-        setColor(renderer_, legal ? withAlpha(pc, 160) : kIllegal);
-        SDL_FRect r{hover.x * (float)cellSize_,
-                    hover.y * (float)cellSize_ + kHudHeight,
-                    cellSize_ - 1.f, cellSize_ - 1.f};
-        SDL_RenderFillRect(renderer_, &r);
+        return;
+    }
+
+    if (cachedHoverLegal_) {
+        setColor(renderer_, withAlpha(pc, 180));
+        SDL_FRect r{cellScreenX(hover.x) + 1.f, cellScreenY(hover.y) + 1.f,
+                    cellSize_ - 2.f, cellSize_ - 2.f};
+        SDL_RenderRect(renderer_, &r);
     }
 }
 
 void GameScreen::render() {
     setColor(renderer_, kBg);
     SDL_RenderClear(renderer_);
+    int winW = 0, winH = 0;
+    SDL_GetWindowSize(window_, &winW, &winH);
+    SDL_Rect mapClip{0, static_cast<int>(kHudHeight), winW,
+                     std::max(0, winH - static_cast<int>(kHudHeight))};
+    SDL_SetRenderClipRect(renderer_, &mapClip);
     drawGrid();
     drawHighlights();
+    SDL_SetRenderClipRect(renderer_, nullptr);
     drawHud();
     drawMessageToast();
     drawGameOver();
-    if (paused_) drawPauseMenu();          // AJOUT : menu pause par-dessus
+    if (paused_) drawPauseMenu();
     SDL_RenderPresent(renderer_);
 }
 

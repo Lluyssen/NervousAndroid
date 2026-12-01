@@ -1,8 +1,8 @@
 CMakeFiles/nervous_game.dir/src/GameScreen_Update.cpp.o: \
- /home/lino/Desktop/NervousAndroid/src/GameScreen_Update.cpp \
+ /home/lino/Desktop/tmp/NervousAndroid/src/GameScreen_Update.cpp \
  /usr/include/stdc-predef.h \
- /home/lino/Desktop/NervousAndroid/src/GameScreen_Internal.h \
- /home/lino/Desktop/NervousAndroid/src/GameScreen.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/GameScreen_Internal.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/GameScreen.h \
  /usr/local/include/SDL3/SDL.h /usr/local/include/SDL3/SDL_stdinc.h \
  /usr/local/include/SDL3/SDL_platform_defines.h \
  /usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h /usr/include/string.h \
@@ -234,18 +234,18 @@ CMakeFiles/nervous_game.dir/src/GameScreen_Update.cpp.o: \
  /usr/include/c++/13/bits/shared_ptr_atomic.h \
  /usr/include/c++/13/backward/auto_ptr.h \
  /usr/include/c++/13/pstl/glue_memory_defs.h \
- /home/lino/Desktop/NervousAndroid/src/../core/Game.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../core/Game.h \
  /usr/include/c++/13/optional \
  /usr/include/c++/13/bits/enable_special_members.h \
- /home/lino/Desktop/NervousAndroid/src/../core/Board.h \
- /home/lino/Desktop/NervousAndroid/src/../core/Types.h \
- /home/lino/Desktop/NervousAndroid/src/../core/Rules.h \
- /home/lino/Desktop/NervousAndroid/src/MenuScreen.h \
- /home/lino/Desktop/NervousAndroid/core/MctsAi.h \
- /home/lino/Desktop/NervousAndroid/src/../reseau/NetClient.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../core/Board.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../core/Types.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../core/Rules.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/MenuScreen.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../reseau/NetClient.h \
  /usr/include/c++/13/deque /usr/include/c++/13/bits/stl_deque.h \
  /usr/include/c++/13/bits/deque.tcc \
- /home/lino/Desktop/NervousAndroid/src/../reseau/Protocol.h \
+ /home/lino/Desktop/tmp/NervousAndroid/src/../reseau/Protocol.h \
  /usr/include/c++/13/algorithm /usr/include/c++/13/bits/stl_algo.h \
  /usr/include/c++/13/bits/algorithmfwd.h \
  /usr/include/c++/13/bits/stl_heap.h \

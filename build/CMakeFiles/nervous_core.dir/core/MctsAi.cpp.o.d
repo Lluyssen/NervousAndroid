@@ -1,7 +1,7 @@
 CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o: \
- /home/lino/Desktop/NervousAndroid/core/MctsAi.cpp \
+ /home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.cpp \
  /usr/include/stdc-predef.h \
- /home/lino/Desktop/NervousAndroid/core/MctsAi.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.h \
  /usr/include/c++/13/memory /usr/include/c++/13/bits/memoryfwd.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
@@ -184,12 +184,12 @@ CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o: \
  /usr/include/c++/13/bits/random.tcc /usr/include/c++/13/numeric \
  /usr/include/c++/13/bits/stl_numeric.h \
  /usr/include/c++/13/pstl/glue_numeric_defs.h \
- /home/lino/Desktop/NervousAndroid/core/Game.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Game.h \
  /usr/include/c++/13/optional \
  /usr/include/c++/13/bits/enable_special_members.h \
- /home/lino/Desktop/NervousAndroid/core/Board.h \
- /home/lino/Desktop/NervousAndroid/core/Types.h \
- /home/lino/Desktop/NervousAndroid/core/Rules.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Board.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Types.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Rules.h \
  /usr/include/c++/13/algorithm /usr/include/c++/13/bits/stl_algo.h \
  /usr/include/c++/13/bits/algorithmfwd.h \
  /usr/include/c++/13/bits/stl_heap.h \

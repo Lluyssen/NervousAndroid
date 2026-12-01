@@ -1,6 +1,7 @@
 CMakeFiles/nervous_core.dir/core/Game.cpp.o: \
- /home/lino/Desktop/NervousAndroid/core/Game.cpp \
- /usr/include/stdc-predef.h /home/lino/Desktop/NervousAndroid/core/Game.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp \
+ /usr/include/stdc-predef.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Game.h \
  /usr/include/c++/13/vector /usr/include/c++/13/bits/requires_hosted.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h \
@@ -123,9 +124,9 @@ CMakeFiles/nervous_core.dir/core/Game.cpp.o: \
  /usr/include/x86_64-linux-gnu/bits/types/error_t.h \
  /usr/include/c++/13/bits/charconv.h \
  /usr/include/c++/13/bits/basic_string.tcc \
- /home/lino/Desktop/NervousAndroid/core/Board.h \
- /home/lino/Desktop/NervousAndroid/core/Types.h \
- /home/lino/Desktop/NervousAndroid/core/Rules.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Board.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Types.h \
+ /home/lino/Desktop/tmp/NervousAndroid/core/Rules.h \
  /usr/include/c++/13/stdexcept /usr/include/c++/13/fstream \
  /usr/include/c++/13/istream /usr/include/c++/13/ios \
  /usr/include/c++/13/bits/ios_base.h /usr/include/c++/13/ext/atomicity.h \
