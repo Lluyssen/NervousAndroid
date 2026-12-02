@@ -57,6 +57,164 @@ FloodWorkspace& workspace() {
     return ws;
 }
 
+// État préparé une seule fois par relocalisation. La base ennemie et son
+// périmètre (goal) ne changent pas pendant la recherche.
+struct RelocPrep {
+    int W = 0, H = 0;
+    std::vector<std::uint8_t> goal;   // cases vides voisines de la base ennemie
+    std::vector<std::uint8_t> queued;
+    std::vector<int> work;
+    std::vector<int> touched;         // cases modifiées pendant un flood (reset rapide)
+};
+
+// Marque dans 'reach' toutes les cases que p peut poser en partant de sa structure
+// actuelle (sans s'arrêter à la base ennemie). Appelée une seule fois par relocalisation.
+void floodMarkAll(RelocPrep& pr, std::vector<Cell>& cells, Player from,
+                  std::vector<std::uint8_t>& reach) {
+    const int W = pr.W, H = pr.H;
+    const Cell mine = squareOf(from), enemy = squareOf(opponent(from));
+    const Cell enemyBase = baseOf(opponent(from));
+    const Cell ownBase = baseOf(from);
+
+    auto inside = [&](int x, int y) { return x >= 0 && y >= 0 && x < W && y < H; };
+    auto cellAt = [&](int x, int y) { return cells[static_cast<size_t>(y * W + x)]; };
+    auto own = [&](int x, int y) {
+        if (!inside(x, y)) return false;
+        Cell c = cellAt(x, y);
+        return c == mine || c == ownBase;
+    };
+    auto enemySquare = [&](int x, int y) { return inside(x, y) && cellAt(x, y) == enemy; };
+    auto touches = [&](int x, int y) {
+        for (int d = 0; d < 4; ++d)
+            if (own(x + DX4[d], y + DY4[d])) return true;
+        return false;
+    };
+    auto canPlace = [&](int x, int y) {
+        if (!inside(x, y) || cellAt(x, y) != Cell::Empty) return false;
+        if (touches(x, y)) return true;
+        for (int d = 0; d < 4; ++d) {
+            int dx = DX4[d], dy = DY4[d];
+            int wx = x - dx, wy = y - dy, bx = wx - dx, by = wy - dy;
+            if (!inside(wx, wy) || !inside(bx, by) || !enemySquare(wx, wy)) continue;
+            int tx = wx, ty = wy, count = 0;
+            while (inside(tx, ty) && (cellAt(tx, ty) == enemy || cellAt(tx, ty) == enemyBase)) {
+                ++count; tx -= dx; ty -= dy;
+            }
+            if (count == 1 && own(bx, by) && touches(wx, wy)) return true;
+        }
+        return false;
+    };
+    auto push = [&](int x, int y) {
+        if (!inside(x, y)) return;
+        size_t i = static_cast<size_t>(y * W + x);
+        if (!pr.queued[i] && cells[i] == Cell::Empty) {
+            pr.queued[i] = 1;
+            pr.work.push_back(static_cast<int>(i));
+        }
+    };
+    auto pushAround = [&](int x, int y) {
+        for (int d = 0; d < 4; ++d) {
+            push(x + DX4[d], y + DY4[d]);
+            push(x + 2 * DX4[d], y + 2 * DY4[d]);
+        }
+    };
+
+    pr.work.clear();
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+            if (own(x, y)) pushAround(x, y);
+
+    while (!pr.work.empty()) {
+        int i = pr.work.back();
+        pr.work.pop_back();
+        pr.queued[static_cast<size_t>(i)] = 0;
+        if (cells[static_cast<size_t>(i)] != Cell::Empty) continue;
+        int x = i % W, y = i / W;
+        if (!canPlace(x, y)) continue;
+        reach[static_cast<size_t>(i)] = 1;
+        cells[static_cast<size_t>(i)] = mine;
+        pushAround(x, y);
+    }
+}
+
+// Même logique que floodReaches(), sur un tampon 'cells' déjà préparé.
+// Le tampon est restauré en sortie : aucune copie complète de la grille.
+bool floodFromPrep(RelocPrep& pr, std::vector<Cell>& cells, Player from) {
+    const int W = pr.W, H = pr.H;
+    const Cell mine = squareOf(from), enemy = squareOf(opponent(from));
+    const Cell enemyBase = baseOf(opponent(from));
+    const Cell ownBase = baseOf(from);
+
+    auto inside = [&](int x, int y) { return x >= 0 && y >= 0 && x < W && y < H; };
+    auto cellAt = [&](int x, int y) { return cells[static_cast<size_t>(y * W + x)]; };
+    auto own = [&](int x, int y) {
+        if (!inside(x, y)) return false;
+        Cell c = cellAt(x, y);
+        return c == mine || c == ownBase;
+    };
+    auto enemySquare = [&](int x, int y) { return inside(x, y) && cellAt(x, y) == enemy; };
+    auto touches = [&](int x, int y) {
+        for (int d = 0; d < 4; ++d)
+            if (own(x + DX4[d], y + DY4[d])) return true;
+        return false;
+    };
+    auto canPlace = [&](int x, int y) {
+        if (!inside(x, y) || cellAt(x, y) != Cell::Empty) return false;
+        if (touches(x, y)) return true;
+        for (int d = 0; d < 4; ++d) {
+            int dx = DX4[d], dy = DY4[d];
+            int wx = x - dx, wy = y - dy, bx = wx - dx, by = wy - dy;
+            if (!inside(wx, wy) || !inside(bx, by) || !enemySquare(wx, wy)) continue;
+            int tx = wx, ty = wy, count = 0;
+            while (inside(tx, ty) && (cellAt(tx, ty) == enemy || cellAt(tx, ty) == enemyBase)) {
+                ++count; tx -= dx; ty -= dy;
+            }
+            if (count == 1 && own(bx, by) && touches(wx, wy)) return true;
+        }
+        return false;
+    };
+    auto push = [&](int x, int y) {
+        if (!inside(x, y)) return;
+        size_t i = static_cast<size_t>(y * W + x);
+        if (!pr.queued[i] && cells[i] == Cell::Empty) {
+            pr.queued[i] = 1;
+            pr.work.push_back(static_cast<int>(i));
+        }
+    };
+    auto pushAround = [&](int x, int y) {
+        for (int d = 0; d < 4; ++d) {
+            push(x + DX4[d], y + DY4[d]);
+            push(x + 2 * DX4[d], y + 2 * DY4[d]);
+        }
+    };
+
+    pr.work.clear();
+    pr.touched.clear();
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+            if (own(x, y)) pushAround(x, y);
+
+    bool found = false;
+    while (!pr.work.empty()) {
+        int i = pr.work.back();
+        pr.work.pop_back();
+        pr.queued[static_cast<size_t>(i)] = 0;
+        if (cells[static_cast<size_t>(i)] != Cell::Empty) continue;
+        int x = i % W, y = i / W;
+        if (!canPlace(x, y)) continue;
+        if (pr.goal[static_cast<size_t>(i)]) { found = true; break; }
+        cells[static_cast<size_t>(i)] = mine;
+        pr.touched.push_back(i);
+        pushAround(x, y);
+    }
+
+    // Restauration : on remet uniquement les cases modifiées et on vide 'queued'.
+    for (int i : pr.touched) cells[static_cast<size_t>(i)] = Cell::Empty;
+    for (int i : pr.work) pr.queued[static_cast<size_t>(i)] = 0;
+    pr.work.clear();
+    return found;
+}
+
 }  // namespace
 
 bool baseFitsInBoard(const Board& b, Pos tl) {
@@ -113,13 +271,14 @@ bool canPlaceSquare(const Board& b, Player p, Pos pos, Result* why) {
 }
 
 int damageForPlacement(const Board& b, Player p, Pos pos) {
+    int dmg = 0;
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx) {
             if (dx == 0 && dy == 0) continue;
-            int nx = pos.x + dx, ny = pos.y + dy;
-            if (b.inBounds(nx, ny) && b.isBaseOf(nx, ny, opponent(p))) return 1;
+            const int nx = pos.x + dx, ny = pos.y + dy;
+            if (b.inBounds(nx, ny) && b.isBaseOf(nx, ny, opponent(p))) ++dmg;
         }
-    return 0;
+    return dmg;
 }
 
 bool findBase(const Board& b, Player p, Pos* tl) {
@@ -144,7 +303,6 @@ bool floodReaches(const Board& b, Player from, Player target) {
     const int W = b.width(), H = b.height(), N = W * H;
     FloodWorkspace& ws = workspace();
 
-    // Copie des cases dans le workspace (pas d'allocation après le premier appel).
     ws.cells.resize(static_cast<size_t>(N));
     ws.goal.assign(static_cast<size_t>(N), 0);
     ws.queued.assign(static_cast<size_t>(N), 0);
@@ -153,8 +311,6 @@ bool floodReaches(const Board& b, Player from, Player target) {
         for (int x = 0; x < W; ++x)
             ws.cells[static_cast<size_t>(y * W + x)] = b.get(x, y);
 
-    // Cases but : cases vides autour de la base cible. Recherche de la base
-    // cible en parcourant la grille une fois, puis périmètre seulement.
     bool anyGoal = false;
     const Cell targetCell = baseOf(target);
     for (int y = 0; y < H; ++y) {
@@ -245,35 +401,73 @@ bool baseIsMutuallyReachable(const Board& b, Player p) {
 
 std::vector<Pos> legalRelocations(const Board& b, Player p) {
     std::vector<Pos> result;
-    Pos oldBase;
+    Pos oldBase, enemyBase;
     if (!findBase(b, p, &oldBase)) return result;
-    Pos enemyBase;
     if (!findBase(b, opponent(p), &enemyBase)) return result;
 
-    // Copie unique du plateau : le candidat est posé puis retiré à chaque tour.
-    Board copy = b;
+    const int W = b.width(), H = b.height(), N = W * H;
+
+    // 1. Grille de travail : l'ancienne base de p devient des carrés ordinaires.
+    std::vector<Cell> cells(static_cast<size_t>(N));
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+            cells[static_cast<size_t>(y * W + x)] = b.get(x, y);
     for (int dy = 0; dy < 2; ++dy)
         for (int dx = 0; dx < 2; ++dx)
-            copy.set(oldBase.x + dx, oldBase.y + dy, squareOf(p));
+            cells[static_cast<size_t>((oldBase.y + dy) * W + oldBase.x + dx)] = squareOf(p);
 
-    for (int y = 0; y + 1 < b.height(); ++y) {
-        for (int x = 0; x + 1 < b.width(); ++x) {
-            Pos tl{x, y};
-            bool overlapsOld = (x < oldBase.x + 2 && x + 2 > oldBase.x &&
-                                y < oldBase.y + 2 && y + 2 > oldBase.y);
+    // 2. Une seule fois : cases atteignables par p (flood depuis l'ensemble de ses cases),
+    //    et périmètre vide de la base ennemie.
+    //    reach[i] = 1 si p peut poser un carré sur i en partant de sa structure actuelle.
+    std::vector<std::uint8_t> reach(static_cast<size_t>(N), 0);
+    RelocPrep pr;
+    pr.W = W; pr.H = H;
+    pr.goal.assign(static_cast<size_t>(N), 0);
+    pr.queued.assign(static_cast<size_t>(N), 0);
+    const Cell enemyTarget = baseOf(opponent(p));
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            if (cells[static_cast<size_t>(y * W + x)] != enemyTarget) continue;
+            for (int dy = -1; dy <= 1; ++dy)
+                for (int dx = -1; dx <= 1; ++dx) {
+                    const int gx = x + dx, gy = y + dy;
+                    if ((dx || dy) && gx >= 0 && gy >= 0 && gx < W && gy < H) {
+                        const size_t i = static_cast<size_t>(gy * W + gx);
+                        if (cells[i] == Cell::Empty) pr.goal[i] = 1;
+                    }
+                }
+        }
+
+    // Flood unique : on marque toutes les cases que p peut poser, sans s'arrêter
+    // à la base ennemie, pour connaître la zone accessible à p.
+    bool anyGoal = false;
+    for (size_t i = 0; i < pr.goal.size(); ++i) anyGoal = anyGoal || pr.goal[i];
+    if (!anyGoal) return result;
+    floodMarkAll(pr, cells, p, reach);   // fonction à écrire : identique à floodFromPrep
+                                         // mais sans sortie anticipée et qui remplit 'reach'.
+
+    // 3. Pour chaque candidat : test local O(1).
+    //    La nouvelle base est valide si l'un de ses 4 côtés touche une case de reach,
+    //    ou un carré/base de p déjà atteignable, et si elle touche le périmètre ennemi.
+    for (int y = 0; y + 1 < H; ++y) {
+        for (int x = 0; x + 1 < W; ++x) {
+            const Pos tl{x, y};
+            const bool overlapsOld = (x < oldBase.x + 2 && x + 2 > oldBase.x &&
+                                      y < oldBase.y + 2 && y + 2 > oldBase.y);
             if (overlapsOld) continue;
             if (!baseAreaIsEmpty(b, tl)) continue;
             if (!baseDistanceOk(tl, enemyBase, kMinRelocateGap)) continue;
 
-            for (int dy = 0; dy < 2; ++dy)
-                for (int dx = 0; dx < 2; ++dx)
-                    copy.set(x + dx, y + dy, baseOf(p));
-
-            if (baseIsMutuallyReachable(copy, p)) result.push_back(tl);
-
-            for (int dy = 0; dy < 2; ++dy)
-                for (int dx = 0; dx < 2; ++dx)
-                    copy.set(x + dx, y + dy, Cell::Empty);
+            bool ok = false;
+            for (int dy = -1; dy <= 2 && !ok; ++dy)
+                for (int dx = -1; dx <= 2 && !ok; ++dx) {
+                    const bool inside = (dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1);
+                    if (inside) continue;
+                    const int nx = x + dx, ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+                    if (reach[static_cast<size_t>(ny * W + nx)]) ok = true;
+                }
+            if (ok) result.push_back(tl);
         }
     }
     return result;
@@ -303,7 +497,6 @@ bool baseDistanceOk(Pos a, Pos b, int minGap) {
 
 int damageForBase(const Board& b, Player p, Pos tl) {
     int dmg = 0;
-    // Cases voisines par côté uniquement (pas de diagonales).
     for (int x = 0; x < 2; ++x) {
         if (b.inBounds(tl.x + x, tl.y - 1) && b.isSquareOf(tl.x + x, tl.y - 1, opponent(p))) ++dmg;
         if (b.inBounds(tl.x + x, tl.y + 2) && b.isSquareOf(tl.x + x, tl.y + 2, opponent(p))) ++dmg;

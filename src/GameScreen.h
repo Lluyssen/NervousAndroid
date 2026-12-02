@@ -81,6 +81,7 @@ private:
     // a partir des fonctions du core (source unique de verite).
     void invalidateHighlightCache();
     void rebuildHighlightCache();
+    void ensureHighlightCache();
     bool cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const;
 
     // --- Evenements / rendu ---
@@ -116,6 +117,8 @@ private:
     // Masques du rendu, recalcules uniquement apres changement d'etat.
     std::vector<unsigned char> highlightLegal_;      // ancrage ou case jouable
     std::vector<unsigned char> highlightForbidden_;  // ancrage interdit par distance
+    unsigned boardVersion_ = 1;     // incrementee a chaque coup joue
+    unsigned cacheVersion_ = 0;     // version pour laquelle le cache est valide
     bool highlightCacheDirty_ = true;
     bool hasCachedHover_ = false;
     Pos cachedMouseCell_ {-1, -1};

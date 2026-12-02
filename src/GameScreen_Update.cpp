@@ -13,7 +13,28 @@ bool GameScreen::isComputerTurn() const {
 
 void GameScreen::afterStateChange(Result r) {
     setMessage(describe(r));
-    if (r == Result::Ok) invalidateHighlightCache();
+    // Seul un coup accepté modifie le plateau : c'est le seul cas où le cache lourd doit être recalculé.
+    if (r == Result::Ok) ++boardVersion_;
+    hasCachedHover_ = false;
+}
+
+void GameScreen::invalidateHighlightCache() {
+    // Utilisé quand le plateau change sans passer par afterStateChange
+    // (reprise, reseau, reconnexion, synchronisation des PV).
+    ++boardVersion_;
+    hasCachedHover_ = false;
+}
+
+void GameScreen::ensureHighlightCache() {
+    const Uint64 t0 = SDL_GetPerformanceCounter();
+
+    const size_t N = static_cast<size_t>(game_.board().width()) * game_.board().height();
+    if (cacheVersion_ == boardVersion_ && highlightLegal_.size() == N) return;
+    rebuildHighlightCache();
+    cacheVersion_ = boardVersion_;
+
+    const double ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency();
+    SDL_Log("rebuildHighlightCache: %.2f ms (phase %d)", ms, static_cast<int>(game_.phase()));
 }
 
 void GameScreen::startAiThinking() {
@@ -111,13 +132,6 @@ void GameScreen::playComputerTurn() {
     else if (!aiBusy_.load()) startAiThinking();
 }
 
-void GameScreen::invalidateHighlightCache() {
-    highlightCacheDirty_ = true;
-    hasCachedHover_ = false;
-    cachedMouseCell_ = Pos{-1, -1};
-    cachedHover_ = Pos{-1, -1};
-}
-
 bool GameScreen::cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const {
     // Une base 2x2 contenant la case survolee a son coin haut-gauche dans
     // {cell-1, cell}. On retient le candidat legal dont le centre est le plus
@@ -139,6 +153,8 @@ bool GameScreen::cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const {
 }
 
 void GameScreen::rebuildHighlightCache() {
+    const Uint64 t0 = SDL_GetPerformanceCounter();
+
     const Board& b = game_.board();
     const int W = b.width(), H = b.height();
     const size_t N = static_cast<size_t>(W) * H;
@@ -150,31 +166,24 @@ void GameScreen::rebuildHighlightCache() {
 
     if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 ||
         ph == Phase::RelocateBase) {
-        // Ancrages legaux : source unique = le core.
-        const std::vector<Pos> legal =
-            (ph == Phase::RelocateBase) ? game_.legalBaseRelocations()
-                                        : game_.legalInitialBasePlacements();
-        for (Pos p : legal)
-            highlightLegal_[static_cast<size_t>(p.y) * W + p.x] = 1;
-
-        // Zone interdite par distance : uniquement les ancrages LIBRES dont la
-        // base est trop pres de la base ennemie. Les ancrages occupes ou
-        // chevauchants ne sont jamais marques ici (ils ne sont pas "interdits
-        // par distance", ils sont simplement invalides).
         Pos enemyBase;
-        if (rules::findBase(b, opponent(actor), &enemyBase)) {
-            const int minGap = (ph == Phase::RelocateBase)
-                                   ? rules::kMinRelocateGap
-                                   : rules::kMinBaseGap;
-            for (int y = 0; y + 1 < H; ++y)
-                for (int x = 0; x + 1 < W; ++x) {
-                    const Pos tl{x, y};
-                    if (!rules::baseAreaIsEmpty(b, tl)) continue;
+        const bool hasEnemy = rules::findBase(b, opponent(actor), &enemyBase);
+        const int minGap = (ph == Phase::RelocateBase)
+                               ? rules::kMinRelocateGap
+                               : rules::kMinBaseGap;
+
+        // Filtre local : pas de flood-fill, seulement occupation et distance.
+        for (int y = 0; y + 1 < H; ++y)
+            for (int x = 0; x + 1 < W; ++x) {
+                const Pos tl{x, y};
+                if (!rules::baseAreaIsEmpty(b, tl)) continue;
+                const size_t i = static_cast<size_t>(y) * W + x;
+                if (hasEnemy) {
                     const int g = rules::gapBetweenBases(tl, enemyBase);
-                    if (g >= 0 && g < minGap)
-                        highlightForbidden_[static_cast<size_t>(y) * W + x] = 1;
+                    if (g >= 0 && g < minGap) { highlightForbidden_[i] = 1; continue; }
                 }
-        }
+                highlightLegal_[i] = 1;   // candidat visuel, validé exactement au clic
+            }
     } else if (ph == Phase::PlaySquares) {
         for (int y = 0; y < H; ++y)
             for (int x = 0; x < W; ++x)
@@ -182,8 +191,11 @@ void GameScreen::rebuildHighlightCache() {
                     highlightLegal_[static_cast<size_t>(y) * W + x] = 1;
     }
 
-    highlightCacheDirty_ = false;
     hasCachedHover_ = false;
+
+    const double ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 /
+                      SDL_GetPerformanceFrequency();
+    SDL_Log("rebuildHighlightCache: %.2f ms (phase %d)", ms, static_cast<int>(ph));
 }
 
 void GameScreen::syncHp() {

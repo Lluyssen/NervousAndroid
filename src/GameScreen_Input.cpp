@@ -122,6 +122,7 @@ bool GameScreen::pixelToCell(float mx, float my, Pos* out) const {
 }
 
 void GameScreen::handleClick(float mx, float my) {
+    const Uint64 t = SDL_GetPerformanceCounter();
     if (SDL_GetTicks() - startTicks_ < 250) return;
 
     // Etat reseau a jour avant de decider : evite le "double clic" du joueur 2

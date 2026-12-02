@@ -242,16 +242,30 @@ std::vector<Pos> Game::legalInitialBasePlacements() const {
     Board copy = board_;
     for (int y = 0; y + 1 < board_.height(); ++y)
         for (int x = 0; x + 1 < board_.width(); ++x) {
-            Pos tl{x, y};
+            const Pos tl{x, y};
             if (!rules::baseAreaIsEmpty(board_, tl)) continue;
             if (hasOther && !rules::baseDistanceOk(tl, other, rules::kMinBaseGap)) continue;
+
+            // Filtre O(1) : la base doit toucher au moins une case libre
+            // à l'extérieur de son carré 2x2, sinon elle est enfermée.
+            bool hasFreeNeighbour = false;
+            for (int dy = -1; dy <= 2 && !hasFreeNeighbour; ++dy)
+                for (int dx = -1; dx <= 2 && !hasFreeNeighbour; ++dx) {
+                    const bool insideBase = (dx >= 0 && dx <= 1 && dy >= 0 && dy <= 1);
+                    if (insideBase) continue;
+                    const int nx = x + dx, ny = y + dy;
+                    if (board_.inBounds(nx, ny) && board_.isEmpty(nx, ny))
+                        hasFreeNeighbour = true;
+                }
+            if (!hasFreeNeighbour) continue;
 
             for (int dy = 0; dy < 2; ++dy)
                 for (int dx = 0; dx < 2; ++dx)
                     copy.set(x + dx, y + dy, baseOf(current_));
             if (baseWouldBeReachable(copy, current_)) out.push_back(tl);
             for (int dy = 0; dy < 2; ++dy)
-                for (int dx = 0; dx < 2; ++dx) copy.set(x + dx, y + dy, Cell::Empty);
+                for (int dx = 0; dx < 2; ++dx)
+                    copy.set(x + dx, y + dy, Cell::Empty);
         }
     return out;
 }

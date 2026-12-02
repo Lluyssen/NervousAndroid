@@ -90,8 +90,7 @@ void GameScreen::drawHighlights() {
 
     const Board& b = game_.board();
     const int W = b.width(), H = b.height();
-    if (highlightCacheDirty_ || highlightLegal_.size() != static_cast<size_t>(W) * H)
-        rebuildHighlightCache();
+    ensureHighlightCache();   // recalcul seulement si le plateau a changé
 
     int x0, y0, x1, y1;
     visibleCellBounds(&x0, &y0, &x1, &y1);
