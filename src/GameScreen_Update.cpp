@@ -1,102 +1,124 @@
 #include "GameScreen_Internal.h"
 
-namespace ng {
+namespace ng
+{
 
-Player GameScreen::currentActor() const {
-    return game_.phase() == Phase::RelocateBase ? game_.mustRelocatePlayer()
-                                                : game_.current();
-}
-
-bool GameScreen::isComputerTurn() const {
-    return vsComputer() && !game_.isOver() && currentActor() == Player::Two;
-}
-
-void GameScreen::afterStateChange(Result r) {
-    setMessage(describe(r));
-    // Seul un coup accepté modifie le plateau : c'est le seul cas où le cache lourd doit être recalculé.
-    if (r == Result::Ok) ++boardVersion_;
-    hasCachedHover_ = false;
-}
-
-void GameScreen::invalidateHighlightCache() {
-    // Utilisé quand le plateau change sans passer par afterStateChange
-    // (reprise, reseau, reconnexion, synchronisation des PV).
-    ++boardVersion_;
-    hasCachedHover_ = false;
-}
-
-void GameScreen::ensureHighlightCache() {
-    const Uint64 t0 = SDL_GetPerformanceCounter();
-
-    const size_t N = static_cast<size_t>(game_.board().width()) * game_.board().height();
-    if (cacheVersion_ == boardVersion_ && highlightLegal_.size() == N) return;
-    rebuildHighlightCache();
-    cacheVersion_ = boardVersion_;
-
-    const double ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency();
-    SDL_Log("rebuildHighlightCache: %.2f ms (phase %d)", ms, static_cast<int>(game_.phase()));
-}
-
-void GameScreen::startAiThinking() {
-    if (aiBusy_.load()) return;
-    if (aiThread_.joinable()) aiThread_.join();
-    aiBusy_ = true;
-    aiReady_ = false;
-
-    Game snapshot = game_;
-    aiThread_ = std::thread([this, snapshot]() {
-        Move m = mcts_.chooseMove(snapshot, kAiThinkMs);
-        aiMove_ = m;             // écrit avant la publication de aiReady_
-        aiReady_.store(true);    // release : rend aiMove_ visible au thread principal
-    });
-}
-
-void GameScreen::applyAiMove() {
-    if (aiThread_.joinable()) aiThread_.join();
-    aiBusy_ = false;
-    aiReady_ = false;
-
-    Result r = Result::WrongPhase;
-    switch (aiMove_.kind) {
-        case Move::Kind::Square:   r = game_.placeSquare(aiMove_.pos);  break;
-        case Move::Kind::EndTurn:  r = game_.endTurn();                 break;
-        case Move::Kind::Base:     r = game_.placeBase(aiMove_.pos);    break;
-        case Move::Kind::Relocate: r = game_.relocateBase(aiMove_.pos); break;
+    Player GameScreen::currentActor() const
+    {
+        return game_.phase() == Phase::RelocateBase ? game_.mustRelocatePlayer() : game_.current();
     }
 
-    if (r == Result::Ok) {
-        afterStateChange(r);
-    } else {
-        // Le MCTS a proposé un coup refusé : un seul repli, sans boucle.
-        fallbackAiMove();
+    bool GameScreen::isComputerTurn() const
+    {
+        return vsComputer() && !game_.isOver() && currentActor() == Player::Two;
     }
-}
 
-void GameScreen::fallbackAiMove() {
-    Result r = Result::WrongPhase;
+    void GameScreen::afterStateChange(Result r)
+    {
+        setMessage(describe(r));
+        // Seul un coup accepté modifie le plateau : c'est le seul cas où le cache lourd doit être recalculé.
+        if (r == Result::Ok)
+            highlightCacheDirty_ = true;
+        hasCachedHover_ = false;
+    }
 
-    switch (game_.phase()) {
+    void GameScreen::invalidateHighlightCache()
+    {
+        highlightCacheDirty_ = true;
+        hasCachedHover_ = false;
+    }
+
+    void GameScreen::ensureHighlightCache()
+    {
+        const size_t N = static_cast<size_t>(game_.board().width()) * game_.board().height();
+        if (highlightCacheDirty_ || highlightLegal_.size() != N)
+        {
+            rebuildHighlightCache(); // met highlightCacheDirty_ à false en interne ou ici
+            highlightCacheDirty_ = false;
+        }
+    }
+
+    void GameScreen::startAiThinking()
+    {
+        if (aiBusy_.load())
+            return;
+        if (aiThread_.joinable())
+            aiThread_.join();
+        aiBusy_ = true;
+        aiReady_ = false;
+
+        Game snapshot = game_;
+        aiThread_ = std::thread([this, snapshot]()
+                                {
+                                    Move m = mcts_.chooseMove(snapshot, kAiThinkMs);
+                                    aiMove_ = m;          // écrit avant la publication de aiReady_
+                                    aiReady_.store(true); // release : rend aiMove_ visible au thread principal
+                                });
+    }
+
+    void GameScreen::applyAiMove()
+    {
+        if (aiThread_.joinable())
+            aiThread_.join();
+        aiBusy_ = false;
+        aiReady_ = false;
+
+        Result r = Result::WrongPhase;
+        switch (aiMove_.kind)
+        {
+        case Move::Kind::Square:
+            r = game_.placeSquare(aiMove_.pos);
+            break;
+        case Move::Kind::EndTurn:
+            r = game_.endTurn();
+            break;
+        case Move::Kind::Base:
+            r = game_.placeBase(aiMove_.pos);
+            break;
+        case Move::Kind::Relocate:
+            r = game_.relocateBase(aiMove_.pos);
+            break;
+        }
+
+        if (r == Result::Ok)
+            afterStateChange(r);
+        else
+            fallbackAiMove();
+    }
+
+    void GameScreen::fallbackAiMove()
+    {
+        Result r = Result::WrongPhase;
+
+        switch (game_.phase())
+        {
         case Phase::PlaceBaseP1:
-        case Phase::PlaceBaseP2: {
+        case Phase::PlaceBaseP2:
+        {
             auto cells = game_.legalInitialBasePlacements();
-            if (!cells.empty()) {
+            if (!cells.empty())
+            {
                 std::uniform_int_distribution<size_t> d(0, cells.size() - 1);
                 r = game_.placeBase(cells[d(rng_)]);
             }
             break;
         }
-        case Phase::RelocateBase: {
+        case Phase::RelocateBase:
+        {
             auto cells = game_.legalBaseRelocations();
-            if (!cells.empty()) {
+            if (!cells.empty())
+            {
                 std::uniform_int_distribution<size_t> d(0, cells.size() - 1);
                 r = game_.relocateBase(cells[d(rng_)]);
             }
             break;
         }
-        case Phase::PlaySquares: {
+        case Phase::PlaySquares:
+        {
             auto cells = game_.legalSquarePlacements();
             // Aucune pose possible : on termine le tour (sinon blocage).
-            if (cells.empty()) {
+            if (cells.empty())
+            {
                 r = game_.endTurn();
                 break;
             }
@@ -106,104 +128,118 @@ void GameScreen::fallbackAiMove() {
         }
         default:
             break;
-    }
-
-    // Garde-fou : tour en cours, rien joue, au moins une pose faite -> fin de tour.
-    if (r != Result::Ok && game_.phase() == Phase::PlaySquares &&
-        game_.placedThisTurn() >= 1) {
-        r = game_.endTurn();
-    }
-
-    afterStateChange(r);
-}
-
-void GameScreen::playComputerTurn() {
-    if (aiLevel_ == AiLevel::Easy) {
-        // IA facile : coups legaux aleatoires, avec un delai pour qu'on les voie.
-        const Uint64 now = SDL_GetTicks();
-        if (now - lastEasyMoveTicks_ < kEasyDelayMs) return;
-        lastEasyMoveTicks_ = now;
-        fallbackAiMove();
-        return;
-    }
-
-    // IA experte : MCTS asynchrone.
-    if (aiReady_.load())      applyAiMove();
-    else if (!aiBusy_.load()) startAiThinking();
-}
-
-bool GameScreen::cachedBaseTopLeftForCell(Pos cell, Pos* topLeft) const {
-    // Une base 2x2 contenant la case survolee a son coin haut-gauche dans
-    // {cell-1, cell}. On retient le candidat legal dont le centre est le plus
-    // proche du curseur.
-    const int W = game_.board().width(), H = game_.board().height();
-    bool found = false;
-    int bestDist = 1 << 30;
-    for (int dy = -1; dy <= 0; ++dy)
-        for (int dx = -1; dx <= 0; ++dx) {
-            const int x = cell.x + dx, y = cell.y + dy;
-            if (x < 0 || y < 0 || x + 1 >= W || y + 1 >= H) continue;
-            if (!highlightLegal_[static_cast<size_t>(y) * W + x]) continue;
-            // Distance (doublee pour rester entiere) entre le curseur et le centre de la base.
-            const int dc = std::abs(2 * cell.x + 1 - (2 * x + 1))
-                         + std::abs(2 * cell.y + 1 - (2 * y + 1));
-            if (dc < bestDist) { bestDist = dc; *topLeft = Pos{x, y}; found = true; }
         }
-    return found;
-}
 
-void GameScreen::rebuildHighlightCache() {
-    const Uint64 t0 = SDL_GetPerformanceCounter();
+        // Garde-fou : tour en cours, rien joue, au moins une pose faite -> fin de tour.
+        if (r != Result::Ok && game_.phase() == Phase::PlaySquares && game_.placedThisTurn() >= 1)
+            r = game_.endTurn();
 
-    const Board& b = game_.board();
-    const int W = b.width(), H = b.height();
-    const size_t N = static_cast<size_t>(W) * H;
-    highlightLegal_.assign(N, 0);
-    highlightForbidden_.assign(N, 0);
-
-    const Phase ph = game_.phase();
-    const Player actor = currentActor();
-
-    if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 ||
-        ph == Phase::RelocateBase) {
-        Pos enemyBase;
-        const bool hasEnemy = rules::findBase(b, opponent(actor), &enemyBase);
-        const int minGap = (ph == Phase::RelocateBase)
-                               ? rules::kMinRelocateGap
-                               : rules::kMinBaseGap;
-
-        // Filtre local : pas de flood-fill, seulement occupation et distance.
-        for (int y = 0; y + 1 < H; ++y)
-            for (int x = 0; x + 1 < W; ++x) {
-                const Pos tl{x, y};
-                if (!rules::baseAreaIsEmpty(b, tl)) continue;
-                const size_t i = static_cast<size_t>(y) * W + x;
-                if (hasEnemy) {
-                    const int g = rules::gapBetweenBases(tl, enemyBase);
-                    if (g >= 0 && g < minGap) { highlightForbidden_[i] = 1; continue; }
-                }
-                highlightLegal_[i] = 1;   // candidat visuel, validé exactement au clic
-            }
-    } else if (ph == Phase::PlaySquares) {
-        for (int y = 0; y < H; ++y)
-            for (int x = 0; x < W; ++x)
-                if (rules::canPlaceSquare(b, actor, Pos{x, y}, nullptr))
-                    highlightLegal_[static_cast<size_t>(y) * W + x] = 1;
+        afterStateChange(r);
     }
 
-    hasCachedHover_ = false;
+    void GameScreen::playComputerTurn()
+    {
+        if (aiLevel_ == AiLevel::Easy)
+        {
+            // IA facile : coups legaux aleatoires, avec un delai pour qu'on les voie.
+            const Uint64 now = SDL_GetTicks();
+            if (now - lastEasyMoveTicks_ < kEasyDelayMs)
+                return;
+            lastEasyMoveTicks_ = now;
+            fallbackAiMove();
+            return;
+        }
 
-    const double ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 /
-                      SDL_GetPerformanceFrequency();
-    SDL_Log("rebuildHighlightCache: %.2f ms (phase %d)", ms, static_cast<int>(ph));
-}
+        // IA experte : MCTS asynchrone.
+        if (aiReady_.load())
+            applyAiMove();
+        else if (!aiBusy_.load())
+            startAiThinking();
+    }
 
-void GameScreen::syncHp() {
-    invalidateHighlightCache();
-    maxHp_ = std::max(1, std::max(game_.hp(Player::One), game_.hp(Player::Two)));
-    prevHp_[0] = game_.hp(Player::One);
-    prevHp_[1] = game_.hp(Player::Two);
-    lostFlash_[0] = lostFlash_[1] = 0.f;
-}
+    bool GameScreen::cachedBaseTopLeftForCell(Pos cell, Pos *topLeft) const
+    {
+        const int W = game_.board().width(), H = game_.board().height();
+        bool found = false;
+        int bestDist = 1 << 30;
+        for (int dy = -1; dy <= 0; ++dy)
+            for (int dx = -1; dx <= 0; ++dx)
+            {
+                const int x = cell.x + dx, y = cell.y + dy;
+                if (x < 0 || y < 0 || x + 1 >= W || y + 1 >= H)
+                    continue;
+                if (!highlightLegal_[static_cast<size_t>(y) * W + x])
+                    continue;
+                // Distance (doublee pour rester entiere) entre le curseur et le centre de la base.
+                const int dc = std::abs(2 * cell.x + 1 - (2 * x + 1)) + std::abs(2 * cell.y + 1 - (2 * y + 1));
+                if (dc < bestDist)
+                {
+                    bestDist = dc;
+                    *topLeft = Pos{x, y};
+                    found = true;
+                }
+            }
+        return found;
+    }
 
-}  // namespace ng
+    void GameScreen::rebuildHighlightCache()
+    {
+
+        const Board &b = game_.board();
+        const int W = b.width(), H = b.height();
+        const size_t N = static_cast<size_t>(W) * H;
+        highlightLegal_.assign(N, 0);
+        highlightForbidden_.assign(N, 0);
+
+        const Phase ph = game_.phase();
+        const Player actor = currentActor();
+
+        if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 || ph == Phase::RelocateBase)
+        {
+            Pos enemyBase;
+            const bool hasEnemy = rules::findBase(b, opponent(actor), &enemyBase);
+            const int minGap = (ph == Phase::RelocateBase) ? rules::kMinRelocateGap : rules::kMinBaseGap;
+
+            // Filtre local : pas de flood-fill, seulement occupation et distance.
+            for (int y = 0; y + 1 < H; ++y)
+            {
+                for (int x = 0; x + 1 < W; ++x)
+                {
+                    const Pos tl{x, y};
+                    if (!rules::baseAreaIsEmpty(b, tl))
+                        continue;
+                    const size_t i = static_cast<size_t>(y) * W + x;
+                    if (hasEnemy)
+                    {
+                        const int g = rules::gapBetweenBases(tl, enemyBase);
+                        if (g >= 0 && g < minGap)
+                        {
+                            highlightForbidden_[i] = 1;
+                            continue;
+                        }
+                    }
+                    highlightLegal_[i] = 1; // candidat visuel, validé exactement au clic
+                }
+            }
+        }
+        else if (ph == Phase::PlaySquares)
+        {
+            for (int y = 0; y < H; ++y)
+                for (int x = 0; x < W; ++x)
+                    if (rules::canPlaceSquare(b, actor, Pos{x, y}, nullptr))
+                        highlightLegal_[static_cast<size_t>(y) * W + x] = 1;
+        }
+
+        hasCachedHover_ = false;
+    }
+
+    void GameScreen::syncHp()
+    {
+        invalidateHighlightCache();
+        maxHp_ = std::max(1, std::max(game_.hp(Player::One), game_.hp(Player::Two)));
+        prevHp_[0] = game_.hp(Player::One);
+        prevHp_[1] = game_.hp(Player::Two);
+        lostFlash_[0] = lostFlash_[1] = 0.f;
+    }
+
+} // namespace ng

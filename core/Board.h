@@ -2,10 +2,12 @@
 #include <vector>
 #include "Types.h"
 
-namespace ng {
+namespace ng
+{
 
-// Plateau : grille 1D de cases (D2).
-    class Board {
+    // Plateau : grille 1D de cases (D2).
+    class Board
+    {
     public:
         // Dimensions hors bornes : std::invalid_argument avant toute allocation.
         Board(int width, int height);
@@ -13,7 +15,8 @@ namespace ng {
         int width() const { return w_; }
         int height() const { return h_; }
 
-        bool inBounds(int x, int y) const {
+        bool inBounds(int x, int y) const
+        {
             return x >= 0 && y >= 0 && x < w_ && y < h_;
         }
         bool inBounds(Pos p) const { return inBounds(p.x, p.y); }
@@ -36,4 +39,4 @@ namespace ng {
         std::vector<Cell> cells_;
     };
 
-}  // namespace ng
+} // namespace ng

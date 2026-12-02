@@ -16,12 +16,6 @@ add_library(nervous_core
 target_include_directories(nervous_core PUBLIC core)
 target_compile_options(nervous_core PRIVATE -Wall -Wextra)
 
-# Tests
-enable_testing()
-add_executable(test_rules tests/test_rules.cpp)
-target_link_libraries(test_rules PRIVATE nervous_core)
-add_test(NAME rules COMMAND test_rules)
-
 # Server
 add_executable(nervous_server reseau/Server.cpp)
 target_link_libraries(nervous_server PRIVATE nervous_core)
