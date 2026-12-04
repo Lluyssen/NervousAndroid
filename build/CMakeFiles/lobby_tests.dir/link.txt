@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/lobby_tests.dir/tests.cpp.o -o lobby_tests  libnervous_core.a 

@@ -19,6 +19,7 @@ namespace ng
         {
             return x >= 0 && y >= 0 && x < w_ && y < h_;
         }
+
         bool inBounds(Pos p) const { return inBounds(p.x, p.y); }
 
         Cell get(int x, int y) const { return cells_[idx(x, y)]; }

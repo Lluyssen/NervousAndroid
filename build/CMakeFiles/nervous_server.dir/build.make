@@ -92,6 +92,7 @@ nervous_server_EXTERNAL_OBJECTS =
 
 nervous_server: CMakeFiles/nervous_server.dir/reseau/Server.cpp.o
 nervous_server: CMakeFiles/nervous_server.dir/build.make
+nervous_server: libnervous_server_lib.a
 nervous_server: libnervous_core.a
 nervous_server: CMakeFiles/nervous_server.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable nervous_server"

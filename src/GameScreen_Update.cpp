@@ -15,8 +15,9 @@ namespace ng
 
     void GameScreen::afterStateChange(Result r)
     {
+        checkEliminations();
         setMessage(describe(r));
-        // Seul un coup accepté modifie le plateau : c'est le seul cas où le cache lourd doit être recalculé.
+        // Seul un coup accepté modifie le plateau : c'est le seul cas où le cache lourd doit être recalculé
         if (r == Result::Ok)
             highlightCacheDirty_ = true;
         hasCachedHover_ = false;
@@ -48,11 +49,10 @@ namespace ng
         aiReady_ = false;
 
         Game snapshot = game_;
-        aiThread_ = std::thread([this, snapshot]()
-                                {
+        aiThread_ = std::thread([this, snapshot]() {
                                     Move m = mcts_.chooseMove(snapshot, kAiThinkMs);
                                     aiMove_ = m;          // écrit avant la publication de aiReady_
-                                    aiReady_.store(true); // release : rend aiMove_ visible au thread principal
+                                    aiReady_.store(true); // rend aiMove_ visible au thread principal
                                 });
     }
 
@@ -94,6 +94,8 @@ namespace ng
         {
         case Phase::PlaceBaseP1:
         case Phase::PlaceBaseP2:
+        case Phase::PlaceBaseP3:
+        case Phase::PlaceBaseP4:
         {
             auto cells = game_.legalInitialBasePlacements();
             if (!cells.empty())
@@ -116,7 +118,7 @@ namespace ng
         case Phase::PlaySquares:
         {
             auto cells = game_.legalSquarePlacements();
-            // Aucune pose possible : on termine le tour (sinon blocage).
+            // Aucune pose possible : on termine le tour
             if (cells.empty())
             {
                 r = game_.endTurn();
@@ -130,7 +132,7 @@ namespace ng
             break;
         }
 
-        // Garde-fou : tour en cours, rien joue, au moins une pose faite -> fin de tour.
+        // Garde-fou : tour en cours, rien joue, au moins une pose faite -> fin de tour
         if (r != Result::Ok && game_.phase() == Phase::PlaySquares && game_.placedThisTurn() >= 1)
             r = game_.endTurn();
 
@@ -141,7 +143,7 @@ namespace ng
     {
         if (aiLevel_ == AiLevel::Easy)
         {
-            // IA facile : coups legaux aleatoires, avec un delai pour qu'on les voie.
+            // IA facile : coups legaux aleatoires, avec un delai pour qu'on les voie
             const Uint64 now = SDL_GetTicks();
             if (now - lastEasyMoveTicks_ < kEasyDelayMs)
                 return;
@@ -150,7 +152,7 @@ namespace ng
             return;
         }
 
-        // IA experte : MCTS asynchrone.
+        // IA experte : MCTS
         if (aiReady_.load())
             applyAiMove();
         else if (!aiBusy_.load())
@@ -194,52 +196,82 @@ namespace ng
         const Phase ph = game_.phase();
         const Player actor = currentActor();
 
-        if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 || ph == Phase::RelocateBase)
+        if (ph == Phase::PlaceBaseP1 || ph == Phase::PlaceBaseP2 || ph == Phase::PlaceBaseP3 || ph == Phase::PlaceBaseP4 || ph == Phase::RelocateBase)
         {
-            Pos enemyBase;
-            const bool hasEnemy = rules::findBase(b, opponent(actor), &enemyBase);
             const int minGap = (ph == Phase::RelocateBase) ? rules::kMinRelocateGap : rules::kMinBaseGap;
 
             // Filtre local : pas de flood-fill, seulement occupation et distance.
+            // En multijoueur, toute base adverse existante doit respecter l'ecart.
             for (int y = 0; y + 1 < H; ++y)
             {
                 for (int x = 0; x + 1 < W; ++x)
                 {
                     const Pos tl{x, y};
-                    if (!rules::baseAreaIsEmpty(b, tl))
-                        continue;
                     const size_t i = static_cast<size_t>(y) * W + x;
-                    if (hasEnemy)
+                    bool tooClose = false;
+                    for (int pi = 0; pi < game_.playerCount(); ++pi)
                     {
-                        const int g = rules::gapBetweenBases(tl, enemyBase);
-                        if (g >= 0 && g < minGap)
+                        const Player other = static_cast<Player>(pi);
+                        Pos enemyBase;
+                        if (other != actor && rules::findBase(b, other, &enemyBase) && !rules::baseDistanceOk(tl, enemyBase, minGap))
                         {
-                            highlightForbidden_[i] = 1;
-                            continue;
+                            tooClose = true;
+                            break;
                         }
                     }
-                    highlightLegal_[i] = 1; // candidat visuel, validé exactement au clic
+                    if (tooClose)
+                    {
+                        highlightForbidden_[i] = 1;
+                        continue;
+                    }
+                    if (!rules::baseAreaIsEmpty(b, tl))
+                        continue;
+                    highlightLegal_[i] = 1; // candidat visuel, valide exactement au clic
                 }
             }
         }
         else if (ph == Phase::PlaySquares)
         {
             for (int y = 0; y < H; ++y)
+            {
                 for (int x = 0; x < W; ++x)
                     if (rules::canPlaceSquare(b, actor, Pos{x, y}, nullptr))
                         highlightLegal_[static_cast<size_t>(y) * W + x] = 1;
+            }
         }
 
         hasCachedHover_ = false;
     }
 
+    void GameScreen::checkEliminations()
+    {
+        const int seats = std::clamp(game_.playerCount(), 2, kMaxPlayers);
+        for (int i = 0; i < seats; ++i)
+        {
+            const Player pl = static_cast<Player>(i);
+            const bool alive = game_.hp(pl) > 0;
+            if (prevAlive_[i] == 1 && !alive)
+            {
+                eliminatedPlayer_ = pl;
+                eliminationUntil_ = SDL_GetTicks() + 3000;
+            }
+            prevAlive_[i] = alive ? 1 : 0;
+        }
+    }
+
     void GameScreen::syncHp()
     {
         invalidateHighlightCache();
-        maxHp_ = std::max(1, std::max(game_.hp(Player::One), game_.hp(Player::Two)));
-        prevHp_[0] = game_.hp(Player::One);
-        prevHp_[1] = game_.hp(Player::Two);
-        lostFlash_[0] = lostFlash_[1] = 0.f;
+        maxHp_ = kMaxHitPoints;
+        for (int i = 0; i < kMaxPlayers; ++i)
+        {
+            const Player pl = static_cast<Player>(i);
+            prevHp_[i] = game_.hp(pl);
+            lostFlash_[i] = 0.f;
+        }
+
+        for (int i = 0; i < kMaxPlayers; ++i)
+            prevAlive_[i] = game_.hp(static_cast<Player>(i)) > 0 ? 1 : 0;
     }
 
 } // namespace ng

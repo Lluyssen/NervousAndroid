@@ -1,7 +1,8 @@
 #include "MenuScreen.h"
-#include "../core/Types.h"
+#include "Types.h"
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 #include <fstream>
 
 namespace ng
@@ -37,8 +38,7 @@ namespace ng
 
     bool MenuScreen::init()
     {
-        if (!SDL_CreateWindowAndRenderer("Jeu de carres - Menu", kWinW, kWinH, 0,
-                                         &window_, &renderer_))
+        if (!SDL_CreateWindowAndRenderer("Jeu de carres - Menu", kWinW, kWinH, 0,                                          &window_, &renderer_))
         {
             SDL_Log("CreateWindow: %s", SDL_GetError());
             return false;
@@ -104,8 +104,7 @@ namespace ng
         const float x = (kWinW - bw) / 2.f;
         float y = 190.f;
 
-        auto add = [&](const char *label, const char *sub, GameMode m, int go,
-                       bool back = false, bool load = false)
+        auto add = [&](const char *label, const char *sub, GameMode m, int go,                        bool back = false, bool load = false)
         {
             Button b;
             b.label = label;
@@ -157,17 +156,40 @@ namespace ng
             break;
 
         case Page::Online:
-            add("Heberger", "Creer la partie", GameMode::None, P(Page::NewOrLoad));
-            add("Rejoindre", "Se connecter a un hote", GameMode::Join, -1);
+            add("Heberger", "Lancer un serveur", GameMode::None, P(Page::Name));
+            add("Rejoindre", "Se connecter a un hote", GameMode::None, P(Page::Name));
             add("< Retour", "", GameMode::None, P(Page::Main), true);
             break;
+
+        case Page::Name:
+        {
+            Button connect;
+            connect.label = "Continuer";
+            connect.sub = "Utiliser ce nom dans le lobby";
+            connect.mode = pendingMode_;
+            connect.x = x;
+            connect.y = 340.f;
+            connect.w = bw;
+            connect.h = bh;
+            buttons_[buttonCount_++] = connect;
+            Button back;
+            back.label = "< Retour";
+            back.mode = GameMode::None;
+            back.goPage = P(Page::Online);
+            back.isBack = true;
+            back.x = (kWinW - 200.f) / 2.f;
+            back.y = 440.f;
+            back.w = 200.f;
+            back.h = 50.f;
+            buttons_[buttonCount_++] = back;
+            break;
+        }
 
         case Page::NewOrLoad:
             add("Nouvelle partie", "Choisir la taille de la grille", GameMode::None, P(Page::Size));
             if (std::ifstream("save.txt").good())
                 add("Charger", "Reprendre la partie", pendingMode_, -1, false, true);
-            add("< Retour", "", GameMode::None,
-                P(pendingMode_ == GameMode::Host ? Page::Online : Page::Offline), true);
+            add("< Retour", "", GameMode::None,                 P(pendingMode_ == GameMode::Host ? Page::Online : Page::Offline), true);
             break;
 
         case Page::Size:
@@ -244,10 +266,39 @@ namespace ng
         if (b.goPage >= 0)
         {
             // Entree dans NewOrLoad : on retient le mode selon la page d'origine.
-            if (static_cast<Page>(b.goPage) == Page::NewOrLoad)
-                pendingMode_ = (page_ == Page::Online) ? GameMode::Host : GameMode::LocalOneVsOne;
+            if (page_ == Page::Online)
+                pendingMode_ = (i == 0) ? GameMode::Host : GameMode::Join;
+            else if (static_cast<Page>(b.goPage) == Page::NewOrLoad && page_ == Page::Offline)
+                pendingMode_ = GameMode::LocalOneVsOne;
+            if (static_cast<Page>(b.goPage) == Page::Name)
+            {
+                nameError_ = false;
+                playerName_ = "";
+            }
+            if (static_cast<Page>(b.goPage) == Page::NewOrLoad && page_ == Page::Name)
+                pendingMode_ = GameMode::Host;
             showPage(static_cast<Page>(b.goPage));
             return;
+        }
+
+        if (page_ == Page::Name && !b.isBack)
+        {
+            if (playerName_.empty() || playerName_.size() > 16)
+            {
+                nameError_ = true;
+                return;
+            }
+            for (unsigned char c : playerName_)
+                if (!(std::isalnum(c) || c == '_' || c == '-'))
+                {
+                    nameError_ = true;
+                    return;
+                }
+            if (pendingMode_ == GameMode::Host)
+            {
+                showPage(Page::NewOrLoad);
+                return;
+            }
         }
 
         // Bouton final : sur la page Size, on valide la taille avant de lancer.
@@ -318,7 +369,18 @@ namespace ng
         }
 
         case SDL_EVENT_TEXT_INPUT:
-            if (page_ == Page::Size)
+            if (page_ == Page::Name)
+            {
+                for (unsigned char c : std::string(e.text.text))
+                {
+                    if (playerName_.size() >= 16)
+                        break;
+                    if (std::isalnum(c) || c == '_' || c == '-')
+                        playerName_ += static_cast<char>(c);
+                }
+                nameError_ = false;
+            }
+            else if (page_ == Page::Size)
             {
                 std::string &d = (focus_ == Field::Width) ? draftW_ : draftH_;
                 for (char c : std::string(e.text.text))
@@ -337,6 +399,13 @@ namespace ng
         {
             const SDL_Keycode k = e.key.key;
 
+            if (page_ == Page::Name && k == SDLK_BACKSPACE)
+            {
+                if (!playerName_.empty())
+                    playerName_.pop_back();
+                nameError_ = false;
+                return;
+            }
             if (page_ == Page::Size)
             {
                 if (k == SDLK_TAB)
@@ -387,6 +456,9 @@ namespace ng
                 case Page::Size:
                     showPage(Page::NewOrLoad);
                     break;
+                case Page::Name:
+                    showPage(Page::Online);
+                    break;
                 }
             }
             else if (k == SDLK_UP)
@@ -417,10 +489,10 @@ namespace ng
         int rr = static_cast<int>(radius);
         for (int i = 0; i < rr; ++i)
         {
-            float dy = radius - i - 0.5f;
+            float dy = radius - static_cast<float>(i) - 0.5f;
             float dx = radius - std::sqrt(std::max(0.f, radius * radius - dy * dy));
-            SDL_FRect top{x + dx, y + i, w - 2 * dx, 1.f};
-            SDL_FRect bot{x + dx, y + h - 1 - i, w - 2 * dx, 1.f};
+            SDL_FRect top{x + dx, y + static_cast<float>(i), w - 2 * dx, 1.f};
+            SDL_FRect bot{x + dx, y + h - 1 - static_cast<float>(i), w - 2 * dx, 1.f};
             SDL_RenderFillRect(renderer_, &top);
             SDL_RenderFillRect(renderer_, &bot);
         }
@@ -486,9 +558,27 @@ namespace ng
             page_ == Page::Main ? "Choisissez un mode de jeu" : page_ == Page::Offline ? "Jouer hors ligne"
                                                             : page_ == Page::Computer  ? "Choisissez la difficulte"
                                                             : page_ == Page::Online    ? "Heberger ou rejoindre"
+                                                            : page_ == Page::Name      ? "Saisissez votre nom (16 caracteres max)"
                                                             : page_ == Page::Size      ? "Taille de la grille"
                                                                                        : "Nouvelle partie ou reprise ?";
         centered(subtitle, 1.5f, 148, kTextDim);
+        if (!notice_.empty())
+            centered(notice_, 1.2f, 176.f, kP2);
+
+        if (page_ == Page::Name)
+        {
+            const float fx = 90.f, fy = 220.f, fw = 380.f, fh = 58.f;
+            setColor(renderer_, kPanelHi);
+            drawRoundedRect(fx, fy, fw, fh, 10.f);
+            setColor(renderer_, withAlpha(kP1, 180));
+            SDL_FRect border{fx, fy, fw, fh};
+            SDL_RenderRect(renderer_, &border);
+            setColor(renderer_, kText);
+            drawText(fx + 18.f, fy + 20.f, playerName_.empty() ? "_" : playerName_, 2.0f);
+            centered("Lettres, chiffres, _ et -", 1.1f, 292.f, kTextDim);
+            if (nameError_)
+                centered("Nom invalide (1 a 16 caracteres)", 1.3f, 314.f, kP2);
+        }
 
         // Page Size : champs, boutons - / + et message d'erreur.
         if (page_ == Page::Size)
@@ -500,8 +590,7 @@ namespace ng
                 const std::string &val = (f == Field::Width) ? draftW_ : draftH_;
 
                 drawStep(cx, kFieldY, "-");
-                drawField(cx + kStepW + kStepGap, kFieldY, kFieldW, label,
-                          val, focus_ == f);
+                drawField(cx + kStepW + kStepGap, kFieldY, kFieldW, label,                           val, focus_ == f);
                 drawStep(cx + kStepW + kStepGap + kFieldW + kStepGap, kFieldY, "+");
             }
             if (sizeError_)
@@ -559,7 +648,8 @@ namespace ng
             }
         }
 
-        centered(page_ == Page::Main ? "Haut/Bas : choisir   Entree : valider   Echap : quitter" : "Haut/Bas : choisir   Entree : valider   Echap : retour", 1.0f, kWinH - 28, kTextDim);
+        centered(page_ == Page::Name ? "Texte : saisir   Retour arriere : effacer   Entree : valider" : page_ == Page::Main ? "Haut/Bas : choisir   Entree : valider   Echap : quitter"
+                                                                                                                            : "Haut/Bas : choisir   Entree : valider   Echap : retour",                  1.0f, kWinH - 28, kTextDim);
 
         SDL_RenderPresent(renderer_);
     }

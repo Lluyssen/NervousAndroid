@@ -62,8 +62,7 @@ namespace ng
         if (rules::findBase(b, foe, &foeBase))
             s -= 3 * cheb(c, foeBase);
 
-        // 4. Défense : si des carrés adverses sont proches de ma base,
-        //    on privilégie les cases qui la protègent, borné.
+        // 4. Défense : si des carrés adverses sont proches de ma base,         //    on privilégie les cases qui la protègent, borné.
         Pos myBase;
         if (rules::findBase(b, who, &myBase))
         {
@@ -141,8 +140,7 @@ namespace ng
 
         // Mélange avant le tri stable : les égalités sont départagées au hasard.
         std::shuffle(scored.begin(), scored.end(), rng_);
-        std::stable_sort(scored.begin(), scored.end(),
-                         [](const auto &a, const auto &b)
+        std::stable_sort(scored.begin(), scored.end(), [](const auto &a, const auto &b)
                          { return a.first > b.first; });
         if (static_cast<int>(scored.size()) > kMaxCandidates)
             scored.resize(kMaxCandidates);
@@ -261,8 +259,7 @@ namespace ng
         return {Move::Kind::Square, cells[d(rng_)]};
     }
 
-    // Simule jusqu'à la fin ; renvoie 1 si 'root' gagne, 0 si perd,
-    // sinon l'évaluation heuristique de la position atteinte.
+    // Simule jusqu'à la fin ; renvoie 1 si 'root' gagne, 0 si perd,     // sinon l'évaluation heuristique de la position atteinte.
     double MctsAi::rollout(Game g, Player root)
     {
         for (int i = 0; i < kRolloutDepth && !g.isOver(); ++i)

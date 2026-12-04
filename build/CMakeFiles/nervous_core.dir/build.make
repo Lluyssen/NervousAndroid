@@ -83,38 +83,122 @@ CMakeFiles/nervous_core.dir/core/Board.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/Board.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/Board.cpp -o CMakeFiles/nervous_core.dir/core/Board.cpp.s
 
-CMakeFiles/nervous_core.dir/core/Rules.cpp.o: CMakeFiles/nervous_core.dir/flags.make
-CMakeFiles/nervous_core.dir/core/Rules.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp
-CMakeFiles/nervous_core.dir/core/Rules.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/nervous_core.dir/core/Rules.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/Rules.cpp.o -MF CMakeFiles/nervous_core.dir/core/Rules.cpp.o.d -o CMakeFiles/nervous_core.dir/core/Rules.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Geometry.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o -MF CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o.d -o CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Geometry.cpp
 
-CMakeFiles/nervous_core.dir/core/Rules.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/Rules.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp > CMakeFiles/nervous_core.dir/core/Rules.cpp.i
+CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Geometry.cpp > CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.i
 
-CMakeFiles/nervous_core.dir/core/Rules.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/Rules.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp -o CMakeFiles/nervous_core.dir/core/Rules.cpp.s
+CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Geometry.cpp -o CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.s
 
-CMakeFiles/nervous_core.dir/core/Game.cpp.o: CMakeFiles/nervous_core.dir/flags.make
-CMakeFiles/nervous_core.dir/core/Game.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp
-CMakeFiles/nervous_core.dir/core/Game.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/nervous_core.dir/core/Game.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/Game.cpp.o -MF CMakeFiles/nervous_core.dir/core/Game.cpp.o.d -o CMakeFiles/nervous_core.dir/core/Game.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Placement.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o -MF CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o.d -o CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Placement.cpp
 
-CMakeFiles/nervous_core.dir/core/Game.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/Game.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp > CMakeFiles/nervous_core.dir/core/Game.cpp.i
+CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Placement.cpp > CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.i
 
-CMakeFiles/nervous_core.dir/core/Game.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/Game.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp -o CMakeFiles/nervous_core.dir/core/Game.cpp.s
+CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Placement.cpp -o CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.s
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Flood.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o -MF CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o.d -o CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Flood.cpp
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Flood.cpp > CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.i
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Flood.cpp -o CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.s
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Relocation.cpp
+CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o -MF CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o.d -o CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Relocation.cpp
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Relocation.cpp > CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.i
+
+CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Relocation.cpp -o CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.s
+
+CMakeFiles/nervous_core.dir/core/game/Game.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/game/Game.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/game/Game.cpp
+CMakeFiles/nervous_core.dir/core/game/Game.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/nervous_core.dir/core/game/Game.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/game/Game.cpp.o -MF CMakeFiles/nervous_core.dir/core/game/Game.cpp.o.d -o CMakeFiles/nervous_core.dir/core/game/Game.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/game/Game.cpp
+
+CMakeFiles/nervous_core.dir/core/game/Game.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/game/Game.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/game/Game.cpp > CMakeFiles/nervous_core.dir/core/game/Game.cpp.i
+
+CMakeFiles/nervous_core.dir/core/game/Game.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/game/Game.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/game/Game.cpp -o CMakeFiles/nervous_core.dir/core/game/Game.cpp.s
+
+CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Legal.cpp
+CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o -MF CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o.d -o CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Legal.cpp
+
+CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Legal.cpp > CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.i
+
+CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Legal.cpp -o CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.s
+
+CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Turn.cpp
+CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o -MF CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o.d -o CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Turn.cpp
+
+CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Turn.cpp > CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.i
+
+CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Turn.cpp -o CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.s
+
+CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o: CMakeFiles/nervous_core.dir/flags.make
+CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Save.cpp
+CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o -MF CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o.d -o CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Save.cpp
+
+CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Save.cpp > CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.i
+
+CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Save.cpp -o CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.s
 
 CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o: CMakeFiles/nervous_core.dir/flags.make
 CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.cpp
 CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o -MF CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o.d -o CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.cpp
 
 CMakeFiles/nervous_core.dir/core/MctsAi.cpp.i: cmake_force
@@ -128,7 +212,7 @@ CMakeFiles/nervous_core.dir/core/MctsAi.cpp.s: cmake_force
 CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o: CMakeFiles/nervous_core.dir/flags.make
 CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/reseau/Protocol.cpp
 CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o -MF CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o.d -o CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/reseau/Protocol.cpp
 
 CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.i: cmake_force
@@ -139,24 +223,10 @@ CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/reseau/Protocol.cpp -o CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.s
 
-CMakeFiles/nervous_core.dir/reseau/Server.cpp.o: CMakeFiles/nervous_core.dir/flags.make
-CMakeFiles/nervous_core.dir/reseau/Server.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/reseau/Server.cpp
-CMakeFiles/nervous_core.dir/reseau/Server.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/nervous_core.dir/reseau/Server.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/reseau/Server.cpp.o -MF CMakeFiles/nervous_core.dir/reseau/Server.cpp.o.d -o CMakeFiles/nervous_core.dir/reseau/Server.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/reseau/Server.cpp
-
-CMakeFiles/nervous_core.dir/reseau/Server.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/nervous_core.dir/reseau/Server.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lino/Desktop/tmp/NervousAndroid/reseau/Server.cpp > CMakeFiles/nervous_core.dir/reseau/Server.cpp.i
-
-CMakeFiles/nervous_core.dir/reseau/Server.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/nervous_core.dir/reseau/Server.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lino/Desktop/tmp/NervousAndroid/reseau/Server.cpp -o CMakeFiles/nervous_core.dir/reseau/Server.cpp.s
-
 CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o: CMakeFiles/nervous_core.dir/flags.make
 CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o: /home/lino/Desktop/tmp/NervousAndroid/reseau/NetClient.cpp
 CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o: CMakeFiles/nervous_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o -MF CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o.d -o CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o -c /home/lino/Desktop/tmp/NervousAndroid/reseau/NetClient.cpp
 
 CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.i: cmake_force
@@ -170,26 +240,36 @@ CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.s: cmake_force
 # Object files for target nervous_core
 nervous_core_OBJECTS = \
 "CMakeFiles/nervous_core.dir/core/Board.cpp.o" \
-"CMakeFiles/nervous_core.dir/core/Rules.cpp.o" \
-"CMakeFiles/nervous_core.dir/core/Game.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/game/Game.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o" \
+"CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o" \
 "CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o" \
 "CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o" \
-"CMakeFiles/nervous_core.dir/reseau/Server.cpp.o" \
 "CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o"
 
 # External object files for target nervous_core
 nervous_core_EXTERNAL_OBJECTS =
 
 libnervous_core.a: CMakeFiles/nervous_core.dir/core/Board.cpp.o
-libnervous_core.a: CMakeFiles/nervous_core.dir/core/Rules.cpp.o
-libnervous_core.a: CMakeFiles/nervous_core.dir/core/Game.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/game/Game.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o
+libnervous_core.a: CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o
 libnervous_core.a: CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o
 libnervous_core.a: CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o
-libnervous_core.a: CMakeFiles/nervous_core.dir/reseau/Server.cpp.o
 libnervous_core.a: CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o
 libnervous_core.a: CMakeFiles/nervous_core.dir/build.make
 libnervous_core.a: CMakeFiles/nervous_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Linking CXX static library libnervous_core.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/lino/Desktop/tmp/NervousAndroid/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Linking CXX static library libnervous_core.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/nervous_core.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/nervous_core.dir/link.txt --verbose=$(VERBOSE)
 

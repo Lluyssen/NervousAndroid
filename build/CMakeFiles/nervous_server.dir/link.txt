@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/nervous_server.dir/reseau/Server.cpp.o -o nervous_server  libnervous_core.a 
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/nervous_server.dir/reseau/Server.cpp.o -o nervous_server  libnervous_server_lib.a libnervous_core.a 

@@ -1,41 +1,76 @@
 #pragma once
 #include <optional>
 #include <string>
-#include "Game.h"   // Pos, Player, Result
+#include <vector>
+#include "Game.h"
+namespace ng::net
+{
+    enum class ActionKind
+    {
+        Base,
+        Square,
+        End,
+        Relocate
+    };
 
-namespace ng::net {
+    enum class CommandKind
+    {
+        Save
+    };
 
-enum class ActionKind { Base, Square, End, Relocate };
+    struct Action
+    {
+        ActionKind kind = ActionKind::End;
+        Pos pos{0, 0};
+    };
 
-struct Action {
-    ActionKind kind = ActionKind::End;
-    Pos pos{0, 0};            // ignore pour End
-};
+    enum class MsgType
+    {
+        Welcome,
+        Start,
+        ActionMsg,
+        Reject,
+        PlayerLeft,
+        Disconnected,
+        Lobby,
+        Snapshot,
+        PlayerReturned,
+        Saved,
+        HostLeft
+    };
 
-enum class MsgType { Welcome, Start, ActionMsg, Reject, OpponentLeft, Disconnected, OpponentBack };
+    struct LobbyEntry
+    {
+        int seat = 0;
+        std::string name;
+        bool host = false;
+    };
 
-struct ServerMsg {
-    MsgType type = MsgType::Start;
-    // Welcome
-    Player you = Player::One;
-    int width = 0, height = 0;
-    // ActionMsg
-    Player actor = Player::One;
-    Action action;
-    // Reject
-    Result reason = Result::Ok;
-    bool resumed = false;
-};
-
-// Client -> serveur
-std::string encode(const Action& a);
-std::optional<Action> decodeAction(const std::string& line);
-
-// Serveur -> client
-std::string encode(const ServerMsg& m);
-std::optional<ServerMsg> decodeServerMsg(const std::string& line);
-
-// Applique une action a un Game (utilise par le serveur ET par les clients).
-Result apply(Game& g, const Action& a);
-
-}  // namespace ng::net
+    struct ServerMsg
+    {
+        MsgType type = MsgType::Start;
+        Player you = Player::One;
+        int width = 0, height = 0, players = 2;
+        Player actor = Player::One;
+        Action action;
+        Result reason = Result::Ok;
+        bool resumed = false;
+        bool host = false; // WELCOME : ce siege est-il l'hote ?
+        std::string code;
+        int leftSeat = 0;
+        std::vector<LobbyEntry> lobby;
+        Phase phase = Phase::PlaceBaseP1;
+        Player current = Player::One, relocating = Player::One;
+        int placed = 0, winner = -1;
+        int hp[4] = {4, 4, 4, 4};
+        std::vector<int> cells;
+    };
+    
+    std::string encode(const Action &);
+    std::optional<Action> decodeAction(const std::string &);
+    std::string encode(CommandKind);
+    std::optional<CommandKind> decodeCommand(const std::string &);
+    std::string encode(const ServerMsg &);
+    std::optional<ServerMsg> decodeServerMsg(const std::string &);
+    Result apply(Game &, const Action &);
+}

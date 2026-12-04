@@ -27,6 +27,8 @@ namespace ng
         bool wantsLoad() const { return loadRequested_; }
         int gridWidth() const { return gridW_; }
         int gridHeight() const { return gridH_; }
+        const std::string &playerName() const { return playerName_; }
+        void setNotice(const std::string &notice) { notice_ = notice; }
 
     private:
         static constexpr int kButtonCount = 5;
@@ -60,7 +62,8 @@ namespace ng
             Computer,
             Online,
             NewOrLoad,
-            Size
+            Size,
+            Name
         };
         enum class Field
         {
@@ -82,8 +85,7 @@ namespace ng
         void render();
         void drawRoundedRect(float x, float y, float w, float h, float radius);
         void drawText(float x, float y, const std::string &s, float scale);
-        void drawField(float x, float y, float w, const char *label,
-                       const std::string &value, bool focused);
+        void drawField(float x, float y, float w, const char *label, const std::string &value, bool focused);
         void drawStep(float x, float y, const char *symbol);
         bool commitSize(); // valide les brouillons et les copie dans gridW_/gridH_
 
@@ -98,6 +100,7 @@ namespace ng
 
         GameMode pendingMode_ = GameMode::None; // LocalOneVsOne ou Host
         bool loadRequested_ = false;
+        std::string notice_;
 
         // Taille de la grille
         int gridW_ = 20;
@@ -106,6 +109,8 @@ namespace ng
         std::string draftW_ = "20";
         std::string draftH_ = "20";
         bool sizeError_ = false;
+        std::string playerName_ = "Player";
+        bool nameError_ = false;
         bool fresh_ = false; // true : la prochaine frappe remplace la valeur
 
         Uint64 lastTicks_ = 0;

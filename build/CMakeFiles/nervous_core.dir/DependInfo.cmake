@@ -9,12 +9,17 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/lino/Desktop/tmp/NervousAndroid/core/Board.cpp" "CMakeFiles/nervous_core.dir/core/Board.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/Board.cpp.o.d"
-  "/home/lino/Desktop/tmp/NervousAndroid/core/Game.cpp" "CMakeFiles/nervous_core.dir/core/Game.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/Game.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/core/MctsAi.cpp" "CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/MctsAi.cpp.o.d"
-  "/home/lino/Desktop/tmp/NervousAndroid/core/Rules.cpp" "CMakeFiles/nervous_core.dir/core/Rules.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/Rules.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/game/Game.cpp" "CMakeFiles/nervous_core.dir/core/game/Game.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/game/Game.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Legal.cpp" "CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Save.cpp" "CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/game/Game_Turn.cpp" "CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Flood.cpp" "CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Geometry.cpp" "CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Placement.cpp" "CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/core/rules/Rules_Relocation.cpp" "CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/reseau/NetClient.cpp" "CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/reseau/NetClient.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/reseau/Protocol.cpp" "CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/reseau/Protocol.cpp.o.d"
-  "/home/lino/Desktop/tmp/NervousAndroid/reseau/Server.cpp" "CMakeFiles/nervous_core.dir/reseau/Server.cpp.o" "gcc" "CMakeFiles/nervous_core.dir/reseau/Server.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

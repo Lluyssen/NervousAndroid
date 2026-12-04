@@ -9,35 +9,42 @@ namespace ng
     constexpr int kMaxGridDimension = 100;
     constexpr int kMaxHitPoints = 4;
 
-    // Les deux joueurs. J1 = rouge, J2 = bleu (R54).
+    constexpr int kMaxPlayers = 4;
     enum class Player
     {
         One = 0,
-        Two = 1
+        Two = 1,
+        Three = 2,
+        Four = 3
     };
-
-    inline Player opponent(Player p)
+    // Adversaire historique du mode 1v1; le moteur multijoueur parcourt explicitement les sièges.
+    inline Player opponent(Player p) { return p == Player::One ? Player::Two : Player::One; }
+    inline const char *playerColorName(Player p)
     {
-        return p == Player::One ? Player::Two : Player::One;
+        static const char *n[] = {"bleu", "rouge", "vert", "jaune"};
+        return n[static_cast<int>(p)];
     }
-
-    // Contenu d'une case.
     enum class Cell : unsigned char
     {
         Empty,
-        Square1, // carré du joueur 1 (rouge)
-        Square2, // carré du joueur 2 (bleu)
-        Base1,   // case occupée par la base du joueur 1
-        Base2    // case occupée par la base du joueur 2
+        Square1,
+        Square2,
+        Base1,
+        Base2,
+        Square3,
+        Square4,
+        Base3,
+        Base4
     };
-
     inline Cell squareOf(Player p)
     {
-        return p == Player::One ? Cell::Square1 : Cell::Square2;
+        static const Cell c[] = {Cell::Square1, Cell::Square2, Cell::Square3, Cell::Square4};
+        return c[static_cast<int>(p)];
     }
     inline Cell baseOf(Player p)
     {
-        return p == Player::One ? Cell::Base1 : Cell::Base2;
+        static const Cell c[] = {Cell::Base1, Cell::Base2, Cell::Base3, Cell::Base4};
+        return c[static_cast<int>(p)];
     }
 
     struct Pos

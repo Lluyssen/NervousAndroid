@@ -65,6 +65,16 @@ CMAKE_BINARY_DIR = /home/lino/Desktop/tmp/NervousAndroid/build
 #=============================================================================
 # Targets provided globally by CMake.
 
+# Special rule for the target test
+test:
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running tests..."
+	/usr/bin/ctest --force-new-ctest-process $(ARGS)
+.PHONY : test
+
+# Special rule for the target test
+test/fast: test
+.PHONY : test/fast
+
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
@@ -130,6 +140,19 @@ nervous_core/fast:
 .PHONY : nervous_core/fast
 
 #=============================================================================
+# Target rules for targets named nervous_server_lib
+
+# Build rule for target.
+nervous_server_lib: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 nervous_server_lib
+.PHONY : nervous_server_lib
+
+# fast build rule for target.
+nervous_server_lib/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/build
+.PHONY : nervous_server_lib/fast
+
+#=============================================================================
 # Target rules for targets named nervous_server
 
 # Build rule for target.
@@ -155,6 +178,19 @@ nervous_game/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/build
 .PHONY : nervous_game/fast
 
+#=============================================================================
+# Target rules for targets named lobby_tests
+
+# Build rule for target.
+lobby_tests: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 lobby_tests
+.PHONY : lobby_tests
+
+# fast build rule for target.
+lobby_tests/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lobby_tests.dir/build.make CMakeFiles/lobby_tests.dir/build
+.PHONY : lobby_tests/fast
+
 core/Board.o: core/Board.cpp.o
 .PHONY : core/Board.o
 
@@ -178,30 +214,6 @@ core/Board.s: core/Board.cpp.s
 core/Board.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Board.cpp.s
 .PHONY : core/Board.cpp.s
-
-core/Game.o: core/Game.cpp.o
-.PHONY : core/Game.o
-
-# target to build an object file
-core/Game.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Game.cpp.o
-.PHONY : core/Game.cpp.o
-
-core/Game.i: core/Game.cpp.i
-.PHONY : core/Game.i
-
-# target to preprocess a source file
-core/Game.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Game.cpp.i
-.PHONY : core/Game.cpp.i
-
-core/Game.s: core/Game.cpp.s
-.PHONY : core/Game.s
-
-# target to generate assembly for a file
-core/Game.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Game.cpp.s
-.PHONY : core/Game.cpp.s
 
 core/MctsAi.o: core/MctsAi.cpp.o
 .PHONY : core/MctsAi.o
@@ -227,29 +239,245 @@ core/MctsAi.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/MctsAi.cpp.s
 .PHONY : core/MctsAi.cpp.s
 
-core/Rules.o: core/Rules.cpp.o
-.PHONY : core/Rules.o
+core/game/Game.o: core/game/Game.cpp.o
+.PHONY : core/game/Game.o
 
 # target to build an object file
-core/Rules.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Rules.cpp.o
-.PHONY : core/Rules.cpp.o
+core/game/Game.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game.cpp.o
+.PHONY : core/game/Game.cpp.o
 
-core/Rules.i: core/Rules.cpp.i
-.PHONY : core/Rules.i
+core/game/Game.i: core/game/Game.cpp.i
+.PHONY : core/game/Game.i
 
 # target to preprocess a source file
-core/Rules.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Rules.cpp.i
-.PHONY : core/Rules.cpp.i
+core/game/Game.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game.cpp.i
+.PHONY : core/game/Game.cpp.i
 
-core/Rules.s: core/Rules.cpp.s
-.PHONY : core/Rules.s
+core/game/Game.s: core/game/Game.cpp.s
+.PHONY : core/game/Game.s
 
 # target to generate assembly for a file
-core/Rules.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/Rules.cpp.s
-.PHONY : core/Rules.cpp.s
+core/game/Game.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game.cpp.s
+.PHONY : core/game/Game.cpp.s
+
+core/game/Game_Legal.o: core/game/Game_Legal.cpp.o
+.PHONY : core/game/Game_Legal.o
+
+# target to build an object file
+core/game/Game_Legal.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.o
+.PHONY : core/game/Game_Legal.cpp.o
+
+core/game/Game_Legal.i: core/game/Game_Legal.cpp.i
+.PHONY : core/game/Game_Legal.i
+
+# target to preprocess a source file
+core/game/Game_Legal.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.i
+.PHONY : core/game/Game_Legal.cpp.i
+
+core/game/Game_Legal.s: core/game/Game_Legal.cpp.s
+.PHONY : core/game/Game_Legal.s
+
+# target to generate assembly for a file
+core/game/Game_Legal.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Legal.cpp.s
+.PHONY : core/game/Game_Legal.cpp.s
+
+core/game/Game_Save.o: core/game/Game_Save.cpp.o
+.PHONY : core/game/Game_Save.o
+
+# target to build an object file
+core/game/Game_Save.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.o
+.PHONY : core/game/Game_Save.cpp.o
+
+core/game/Game_Save.i: core/game/Game_Save.cpp.i
+.PHONY : core/game/Game_Save.i
+
+# target to preprocess a source file
+core/game/Game_Save.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.i
+.PHONY : core/game/Game_Save.cpp.i
+
+core/game/Game_Save.s: core/game/Game_Save.cpp.s
+.PHONY : core/game/Game_Save.s
+
+# target to generate assembly for a file
+core/game/Game_Save.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Save.cpp.s
+.PHONY : core/game/Game_Save.cpp.s
+
+core/game/Game_Turn.o: core/game/Game_Turn.cpp.o
+.PHONY : core/game/Game_Turn.o
+
+# target to build an object file
+core/game/Game_Turn.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.o
+.PHONY : core/game/Game_Turn.cpp.o
+
+core/game/Game_Turn.i: core/game/Game_Turn.cpp.i
+.PHONY : core/game/Game_Turn.i
+
+# target to preprocess a source file
+core/game/Game_Turn.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.i
+.PHONY : core/game/Game_Turn.cpp.i
+
+core/game/Game_Turn.s: core/game/Game_Turn.cpp.s
+.PHONY : core/game/Game_Turn.s
+
+# target to generate assembly for a file
+core/game/Game_Turn.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/game/Game_Turn.cpp.s
+.PHONY : core/game/Game_Turn.cpp.s
+
+core/rules/Rules_Flood.o: core/rules/Rules_Flood.cpp.o
+.PHONY : core/rules/Rules_Flood.o
+
+# target to build an object file
+core/rules/Rules_Flood.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.o
+.PHONY : core/rules/Rules_Flood.cpp.o
+
+core/rules/Rules_Flood.i: core/rules/Rules_Flood.cpp.i
+.PHONY : core/rules/Rules_Flood.i
+
+# target to preprocess a source file
+core/rules/Rules_Flood.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.i
+.PHONY : core/rules/Rules_Flood.cpp.i
+
+core/rules/Rules_Flood.s: core/rules/Rules_Flood.cpp.s
+.PHONY : core/rules/Rules_Flood.s
+
+# target to generate assembly for a file
+core/rules/Rules_Flood.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Flood.cpp.s
+.PHONY : core/rules/Rules_Flood.cpp.s
+
+core/rules/Rules_Geometry.o: core/rules/Rules_Geometry.cpp.o
+.PHONY : core/rules/Rules_Geometry.o
+
+# target to build an object file
+core/rules/Rules_Geometry.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.o
+.PHONY : core/rules/Rules_Geometry.cpp.o
+
+core/rules/Rules_Geometry.i: core/rules/Rules_Geometry.cpp.i
+.PHONY : core/rules/Rules_Geometry.i
+
+# target to preprocess a source file
+core/rules/Rules_Geometry.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.i
+.PHONY : core/rules/Rules_Geometry.cpp.i
+
+core/rules/Rules_Geometry.s: core/rules/Rules_Geometry.cpp.s
+.PHONY : core/rules/Rules_Geometry.s
+
+# target to generate assembly for a file
+core/rules/Rules_Geometry.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Geometry.cpp.s
+.PHONY : core/rules/Rules_Geometry.cpp.s
+
+core/rules/Rules_Placement.o: core/rules/Rules_Placement.cpp.o
+.PHONY : core/rules/Rules_Placement.o
+
+# target to build an object file
+core/rules/Rules_Placement.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.o
+.PHONY : core/rules/Rules_Placement.cpp.o
+
+core/rules/Rules_Placement.i: core/rules/Rules_Placement.cpp.i
+.PHONY : core/rules/Rules_Placement.i
+
+# target to preprocess a source file
+core/rules/Rules_Placement.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.i
+.PHONY : core/rules/Rules_Placement.cpp.i
+
+core/rules/Rules_Placement.s: core/rules/Rules_Placement.cpp.s
+.PHONY : core/rules/Rules_Placement.s
+
+# target to generate assembly for a file
+core/rules/Rules_Placement.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Placement.cpp.s
+.PHONY : core/rules/Rules_Placement.cpp.s
+
+core/rules/Rules_Relocation.o: core/rules/Rules_Relocation.cpp.o
+.PHONY : core/rules/Rules_Relocation.o
+
+# target to build an object file
+core/rules/Rules_Relocation.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.o
+.PHONY : core/rules/Rules_Relocation.cpp.o
+
+core/rules/Rules_Relocation.i: core/rules/Rules_Relocation.cpp.i
+.PHONY : core/rules/Rules_Relocation.i
+
+# target to preprocess a source file
+core/rules/Rules_Relocation.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.i
+.PHONY : core/rules/Rules_Relocation.cpp.i
+
+core/rules/Rules_Relocation.s: core/rules/Rules_Relocation.cpp.s
+.PHONY : core/rules/Rules_Relocation.s
+
+# target to generate assembly for a file
+core/rules/Rules_Relocation.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/core/rules/Rules_Relocation.cpp.s
+.PHONY : core/rules/Rules_Relocation.cpp.s
+
+reseau/Client.o: reseau/Client.cpp.o
+.PHONY : reseau/Client.o
+
+# target to build an object file
+reseau/Client.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Client.cpp.o
+.PHONY : reseau/Client.cpp.o
+
+reseau/Client.i: reseau/Client.cpp.i
+.PHONY : reseau/Client.i
+
+# target to preprocess a source file
+reseau/Client.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Client.cpp.i
+.PHONY : reseau/Client.cpp.i
+
+reseau/Client.s: reseau/Client.cpp.s
+.PHONY : reseau/Client.s
+
+# target to generate assembly for a file
+reseau/Client.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Client.cpp.s
+.PHONY : reseau/Client.cpp.s
+
+reseau/GameServer.o: reseau/GameServer.cpp.o
+.PHONY : reseau/GameServer.o
+
+# target to build an object file
+reseau/GameServer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/GameServer.cpp.o
+.PHONY : reseau/GameServer.cpp.o
+
+reseau/GameServer.i: reseau/GameServer.cpp.i
+.PHONY : reseau/GameServer.i
+
+# target to preprocess a source file
+reseau/GameServer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/GameServer.cpp.i
+.PHONY : reseau/GameServer.cpp.i
+
+reseau/GameServer.s: reseau/GameServer.cpp.s
+.PHONY : reseau/GameServer.s
+
+# target to generate assembly for a file
+reseau/GameServer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/GameServer.cpp.s
+.PHONY : reseau/GameServer.cpp.s
 
 reseau/NetClient.o: reseau/NetClient.cpp.o
 .PHONY : reseau/NetClient.o
@@ -304,7 +532,6 @@ reseau/Server.o: reseau/Server.cpp.o
 
 # target to build an object file
 reseau/Server.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/reseau/Server.cpp.o
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server.dir/build.make CMakeFiles/nervous_server.dir/reseau/Server.cpp.o
 .PHONY : reseau/Server.cpp.o
 
@@ -313,7 +540,6 @@ reseau/Server.i: reseau/Server.cpp.i
 
 # target to preprocess a source file
 reseau/Server.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/reseau/Server.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server.dir/build.make CMakeFiles/nervous_server.dir/reseau/Server.cpp.i
 .PHONY : reseau/Server.cpp.i
 
@@ -322,9 +548,32 @@ reseau/Server.s: reseau/Server.cpp.s
 
 # target to generate assembly for a file
 reseau/Server.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_core.dir/build.make CMakeFiles/nervous_core.dir/reseau/Server.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server.dir/build.make CMakeFiles/nervous_server.dir/reseau/Server.cpp.s
 .PHONY : reseau/Server.cpp.s
+
+reseau/Socket.o: reseau/Socket.cpp.o
+.PHONY : reseau/Socket.o
+
+# target to build an object file
+reseau/Socket.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Socket.cpp.o
+.PHONY : reseau/Socket.cpp.o
+
+reseau/Socket.i: reseau/Socket.cpp.i
+.PHONY : reseau/Socket.i
+
+# target to preprocess a source file
+reseau/Socket.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Socket.cpp.i
+.PHONY : reseau/Socket.cpp.i
+
+reseau/Socket.s: reseau/Socket.cpp.s
+.PHONY : reseau/Socket.s
+
+# target to generate assembly for a file
+reseau/Socket.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_server_lib.dir/build.make CMakeFiles/nervous_server_lib.dir/reseau/Socket.cpp.s
+.PHONY : reseau/Socket.cpp.s
 
 src/GameScreen.o: src/GameScreen.cpp.o
 .PHONY : src/GameScreen.o
@@ -470,6 +719,30 @@ src/MenuScreen.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.s
 .PHONY : src/MenuScreen.cpp.s
 
+src/ServerProcess.o: src/ServerProcess.cpp.o
+.PHONY : src/ServerProcess.o
+
+# target to build an object file
+src/ServerProcess.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.o
+.PHONY : src/ServerProcess.cpp.o
+
+src/ServerProcess.i: src/ServerProcess.cpp.i
+.PHONY : src/ServerProcess.i
+
+# target to preprocess a source file
+src/ServerProcess.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.i
+.PHONY : src/ServerProcess.cpp.i
+
+src/ServerProcess.s: src/ServerProcess.cpp.s
+.PHONY : src/ServerProcess.s
+
+# target to generate assembly for a file
+src/ServerProcess.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.s
+.PHONY : src/ServerProcess.cpp.s
+
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
@@ -494,6 +767,30 @@ src/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/nervous_game.dir/build.make CMakeFiles/nervous_game.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
 
+tests.o: tests.cpp.o
+.PHONY : tests.o
+
+# target to build an object file
+tests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lobby_tests.dir/build.make CMakeFiles/lobby_tests.dir/tests.cpp.o
+.PHONY : tests.cpp.o
+
+tests.i: tests.cpp.i
+.PHONY : tests.i
+
+# target to preprocess a source file
+tests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lobby_tests.dir/build.make CMakeFiles/lobby_tests.dir/tests.cpp.i
+.PHONY : tests.cpp.i
+
+tests.s: tests.cpp.s
+.PHONY : tests.s
+
+# target to generate assembly for a file
+tests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lobby_tests.dir/build.make CMakeFiles/lobby_tests.dir/tests.cpp.s
+.PHONY : tests.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -502,21 +799,48 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... test"
+	@echo "... lobby_tests"
 	@echo "... nervous_core"
 	@echo "... nervous_game"
 	@echo "... nervous_server"
+	@echo "... nervous_server_lib"
 	@echo "... core/Board.o"
 	@echo "... core/Board.i"
 	@echo "... core/Board.s"
-	@echo "... core/Game.o"
-	@echo "... core/Game.i"
-	@echo "... core/Game.s"
 	@echo "... core/MctsAi.o"
 	@echo "... core/MctsAi.i"
 	@echo "... core/MctsAi.s"
-	@echo "... core/Rules.o"
-	@echo "... core/Rules.i"
-	@echo "... core/Rules.s"
+	@echo "... core/game/Game.o"
+	@echo "... core/game/Game.i"
+	@echo "... core/game/Game.s"
+	@echo "... core/game/Game_Legal.o"
+	@echo "... core/game/Game_Legal.i"
+	@echo "... core/game/Game_Legal.s"
+	@echo "... core/game/Game_Save.o"
+	@echo "... core/game/Game_Save.i"
+	@echo "... core/game/Game_Save.s"
+	@echo "... core/game/Game_Turn.o"
+	@echo "... core/game/Game_Turn.i"
+	@echo "... core/game/Game_Turn.s"
+	@echo "... core/rules/Rules_Flood.o"
+	@echo "... core/rules/Rules_Flood.i"
+	@echo "... core/rules/Rules_Flood.s"
+	@echo "... core/rules/Rules_Geometry.o"
+	@echo "... core/rules/Rules_Geometry.i"
+	@echo "... core/rules/Rules_Geometry.s"
+	@echo "... core/rules/Rules_Placement.o"
+	@echo "... core/rules/Rules_Placement.i"
+	@echo "... core/rules/Rules_Placement.s"
+	@echo "... core/rules/Rules_Relocation.o"
+	@echo "... core/rules/Rules_Relocation.i"
+	@echo "... core/rules/Rules_Relocation.s"
+	@echo "... reseau/Client.o"
+	@echo "... reseau/Client.i"
+	@echo "... reseau/Client.s"
+	@echo "... reseau/GameServer.o"
+	@echo "... reseau/GameServer.i"
+	@echo "... reseau/GameServer.s"
 	@echo "... reseau/NetClient.o"
 	@echo "... reseau/NetClient.i"
 	@echo "... reseau/NetClient.s"
@@ -526,6 +850,9 @@ help:
 	@echo "... reseau/Server.o"
 	@echo "... reseau/Server.i"
 	@echo "... reseau/Server.s"
+	@echo "... reseau/Socket.o"
+	@echo "... reseau/Socket.i"
+	@echo "... reseau/Socket.s"
 	@echo "... src/GameScreen.o"
 	@echo "... src/GameScreen.i"
 	@echo "... src/GameScreen.s"
@@ -544,9 +871,15 @@ help:
 	@echo "... src/MenuScreen.o"
 	@echo "... src/MenuScreen.i"
 	@echo "... src/MenuScreen.s"
+	@echo "... src/ServerProcess.o"
+	@echo "... src/ServerProcess.i"
+	@echo "... src/ServerProcess.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
+	@echo "... tests.o"
+	@echo "... tests.i"
+	@echo "... tests.s"
 .PHONY : help
 
 

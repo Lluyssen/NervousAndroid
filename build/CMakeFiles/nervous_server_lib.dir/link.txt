@@ -1,0 +1,2 @@
+/usr/bin/ar qc libnervous_server_lib.a CMakeFiles/nervous_server_lib.dir/reseau/Client.cpp.o CMakeFiles/nervous_server_lib.dir/reseau/Socket.cpp.o CMakeFiles/nervous_server_lib.dir/reseau/GameServer.cpp.o
+/usr/bin/ranlib libnervous_server_lib.a

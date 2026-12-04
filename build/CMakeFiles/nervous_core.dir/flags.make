@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/lino/Desktop/tmp/NervousAndroid/core
+CXX_INCLUDES = -I/home/lino/Desktop/tmp/NervousAndroid/core -I/home/lino/Desktop/tmp/NervousAndroid/core/rules -I/home/lino/Desktop/tmp/NervousAndroid/core/game -I/home/lino/Desktop/tmp/NervousAndroid/reseau
 
-CXX_FLAGS = -std=gnu++17 -Wall -Wextra
+CXX_FLAGS = -O3 -DNDEBUG -std=gnu++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -O2
 

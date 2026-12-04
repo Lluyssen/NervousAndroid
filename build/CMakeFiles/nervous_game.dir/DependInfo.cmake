@@ -14,6 +14,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/lino/Desktop/tmp/NervousAndroid/src/GameScreen_UI.cpp" "CMakeFiles/nervous_game.dir/src/GameScreen_UI.cpp.o" "gcc" "CMakeFiles/nervous_game.dir/src/GameScreen_UI.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/src/GameScreen_Update.cpp" "CMakeFiles/nervous_game.dir/src/GameScreen_Update.cpp.o" "gcc" "CMakeFiles/nervous_game.dir/src/GameScreen_Update.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/src/MenuScreen.cpp" "CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o" "gcc" "CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o.d"
+  "/home/lino/Desktop/tmp/NervousAndroid/src/ServerProcess.cpp" "CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.o" "gcc" "CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.o.d"
   "/home/lino/Desktop/tmp/NervousAndroid/src/main.cpp" "CMakeFiles/nervous_game.dir/src/main.cpp.o" "gcc" "CMakeFiles/nervous_game.dir/src/main.cpp.o.d"
   )
 

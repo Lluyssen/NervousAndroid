@@ -70,7 +70,7 @@ std::optional<ServerMsg> NetClient::poll() {
             ssize_t n = ::recv(fd_, buf, sizeof(buf), 0);
             if (n > 0) {
                 inbuf_.append(buf, static_cast<size_t>(n));
-                if (inbuf_.size() > 8192) {       // serveur qui deborde : on coupe
+                if (inbuf_.size() > 1048576) {       // serveur qui deborde : on coupe
                     pushDisconnected();
                     break;
                 }
@@ -103,6 +103,26 @@ std::optional<ServerMsg> NetClient::poll() {
     ServerMsg m = std::move(queue_.front());
     queue_.pop_front();
     return m;
+}
+
+bool NetClient::sendCommand(const std::string& command) {
+    if (fd_ < 0)
+        return false;
+    const std::string s = command + "\n";
+    size_t off = 0;
+    while (off < s.size())
+    {
+        const ssize_t n = ::send(fd_, s.data() + off, s.size() - off, MSG_NOSIGNAL);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+        {
+            pushDisconnected();
+            return false;
+        }
+        off += static_cast<size_t>(n);
+    }
+    return true;
 }
 
 bool NetClient::send(const Action& a) {

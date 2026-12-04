@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 
-./build/nervous_server 5000 20 20
-./build/nervous_game
+# Lance les tests après la compilation
+ctest --test-dir build --output-on-failure

@@ -1,0 +1,28 @@
+Start testing: Dec 04 20:25 CET
+----------------------------------------------------------
+1/1 Testing: lobby_tests
+1/1 Test: lobby_tests
+Command: "/home/lino/Desktop/tmp/NervousAndroid/build/lobby_tests" "/home/lino/Desktop/tmp/NervousAndroid/build/nervous_server"
+Directory: /home/lino/Desktop/tmp/NervousAndroid/build
+"lobby_tests" start time: Dec 04 20:25 CET
+Output:
+----------------------------------------------------------
+PASS socket_join_one
+PASS socket_duplicate_name_rejected
+PASS socket_lobby_depart_and_host_reassignment
+PASS socket_non_host_cannot_start
+PASS socket_start_two_1v1
+PASS socket_start_three
+PASS socket_join_four_and_reject_five
+PASS socket_start_four
+PASS socket_depart_hote_en_partie_annonce
+PASS engine_three_player_initial_state
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"lobby_tests" end time: Dec 04 20:25 CET
+"lobby_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 04 20:25 CET

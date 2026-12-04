@@ -11,6 +11,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/nervous_game.dir/src/GameScreen_Update.cpp.o.d"
   "CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o"
   "CMakeFiles/nervous_game.dir/src/MenuScreen.cpp.o.d"
+  "CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.o"
+  "CMakeFiles/nervous_game.dir/src/ServerProcess.cpp.o.d"
   "CMakeFiles/nervous_game.dir/src/main.cpp.o"
   "CMakeFiles/nervous_game.dir/src/main.cpp.o.d"
   "nervous_game"
