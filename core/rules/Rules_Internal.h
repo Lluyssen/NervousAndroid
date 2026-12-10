@@ -39,8 +39,8 @@ namespace ng::rules::detail
         const Cell cell = b.get(x, y);
         for (int i = 0; i < kPlayerCount; ++i)
             if (i != static_cast<int>(p) && (cell == squareOf(static_cast<Player>(i)) || cell == baseOf(static_cast<Player>(i))))
-                return false;
-        return true;
+                return true;
+        return false;
     }
 
     inline bool isEnemySquare(const Board &b, Player p, int x, int y)
