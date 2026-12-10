@@ -17,8 +17,6 @@ namespace ng
         if (vsComputer() && pl == Player::Two)
             return "Ordinateur";
         std::string name = "Joueur " + std::to_string(idx + 1);
-        if (online() && pl == myPlayer_)
-            name += " (vous)";
         return name;
     }
 
@@ -376,7 +374,7 @@ namespace ng
             drawRoundedRect(b.x, b.y, 7.f, b.h, 3.f);
 
             const float scale = 2.0f;
-            const float tw = std::strlen(b.label) * 8.f * scale;
+            const float tw = static_cast<float>(std::strlen(b.label)) * 8.f * scale;
             setColor(renderer_, disabled ? kTextDim : kText);
             drawText(b.x + (b.w - tw) * 0.5f + 3.f, b.y + (b.h - 8.f * scale) * 0.5f, b.label, scale);
         }

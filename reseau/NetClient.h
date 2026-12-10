@@ -29,8 +29,6 @@ namespace ng::net
         bool sendCommand(const std::string &command);
         bool sendSave() { return sendCommand(encode(CommandKind::Save)); }
 
-        bool isConnected() const { return fd_ >= 0 && !disconnected_; }
-
     private:
         void pushDisconnected();
 

@@ -5,7 +5,7 @@ namespace ng::rules
 {
     bool baseFitsInBoard(const Board &b, Pos tl)
     {
-        return tl.x >= 0 && tl.y >= 0 && tl.x + detail::kBaseOffset < b.width() && tl.y + detail::kBaseOffset < b.height();
+        return tl.x >= 0 && tl.y >= 0 && tl.x < b.width() - detail::kBaseOffset && tl.y < b.height() - detail::kBaseOffset;
     }
 
     bool baseAreaIsEmpty(const Board &b, Pos tl)

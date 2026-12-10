@@ -66,7 +66,6 @@ namespace ng
         std::vector<Pos> legalInitialBasePlacements() const;
         bool baseWouldBeReachable(const Board &candidate, Player p) const;
         std::vector<Pos> legalSquarePlacementsFor(Player p) const;
-        Player winnerOrDefault() const { return winner_.value_or(Player::One); }
 
         Player actingPlayer() const { return phase_ == Phase::RelocateBase ? relocating_ : current_; }
 

@@ -53,7 +53,6 @@ namespace ng
         bool gameStarted_ = false; // faux tant que START n'est pas recu
         bool opponentLeft_ = false;
         bool lobbyMode_ = false, isHost_ = false, lobbyRejected_ = false;
-        int onlinePlayers_ = 2;
         std::vector<net::LobbyEntry> lobbyEntries_;
         std::string playerName_;
         std::string playerNames_[4]; // Noms reseau associes aux sieges serveur

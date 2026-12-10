@@ -1,10 +1,10 @@
-Start testing: Dec 04 20:25 CET
+Start testing: Dec 10 19:59 CET
 ----------------------------------------------------------
 1/1 Testing: lobby_tests
 1/1 Test: lobby_tests
 Command: "/home/lino/Desktop/tmp/NervousAndroid/build/lobby_tests" "/home/lino/Desktop/tmp/NervousAndroid/build/nervous_server"
 Directory: /home/lino/Desktop/tmp/NervousAndroid/build
-"lobby_tests" start time: Dec 04 20:25 CET
+"lobby_tests" start time: Dec 10 19:59 CET
 Output:
 ----------------------------------------------------------
 PASS socket_join_one
@@ -21,8 +21,8 @@ PASS engine_three_player_initial_state
 Test time =   0.22 sec
 ----------------------------------------------------------
 Test Passed.
-"lobby_tests" end time: Dec 04 20:25 CET
+"lobby_tests" end time: Dec 10 19:59 CET
 "lobby_tests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 04 20:25 CET
+End testing: Dec 10 19:59 CET

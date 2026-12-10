@@ -94,7 +94,6 @@ namespace ng
 
         Button buttons_[kButtonCount];
         int selected_ = 0;
-        int hover_ = -1;
         bool running_ = true;
         GameMode choice_ = GameMode::None;
 

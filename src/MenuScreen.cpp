@@ -97,7 +97,6 @@ namespace ng
         }
         page_ = p;
         selected_ = 0;
-        hover_ = -1;
         buttonCount_ = 0;
 
         const float bw = 400.f, bh = 78.f, gap = 22.f;
@@ -328,7 +327,6 @@ namespace ng
         case SDL_EVENT_MOUSE_MOTION:
         {
             int h = buttonAt(e.motion.x, e.motion.y);
-            hover_ = h;
             if (h >= 0)
                 selected_ = h;
             break;

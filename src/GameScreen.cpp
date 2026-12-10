@@ -157,7 +157,6 @@ namespace ng
                 try
                 {
                     game_.restoreNetworkState(m->players, m->phase, m->current, m->relocating, m->placed, m->hp, m->cells, m->winner);
-                    onlinePlayers_ = m->players;
                     gameStarted_ = true;
                     lobbyMode_ = false;
                     replaying_ = false;
@@ -213,7 +212,6 @@ namespace ng
                     playerNames_[i].clear();
                 for (size_t i = 0; i < lobbyEntries_.size() && i < static_cast<size_t>(kMaxPlayers); ++i)
                     playerNames_[i] = lobbyEntries_[i].name;
-                onlinePlayers_ = m->players;
                 game_.setPlayerCount(m->players);
                 lobbyMode_ = false;
                 const bool wasReplay = replaying_;

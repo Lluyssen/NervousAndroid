@@ -19,11 +19,7 @@ namespace ng
     };
     // Adversaire historique du mode 1v1; le moteur multijoueur parcourt explicitement les sièges.
     inline Player opponent(Player p) { return p == Player::One ? Player::Two : Player::One; }
-    inline const char *playerColorName(Player p)
-    {
-        static const char *n[] = {"bleu", "rouge", "vert", "jaune"};
-        return n[static_cast<int>(p)];
-    }
+
     enum class Cell : unsigned char
     {
         Empty,
