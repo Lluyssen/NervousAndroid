@@ -38,7 +38,7 @@ namespace ng
 
     bool MenuScreen::init()
     {
-        if (!SDL_CreateWindowAndRenderer("Jeu de carres - Menu", kWinW, kWinH, 0,                                          &window_, &renderer_))
+        if (!SDL_CreateWindowAndRenderer("NervousGame - Menu", kWinW, kWinH, 0, &window_, &renderer_))
         {
             SDL_Log("CreateWindow: %s", SDL_GetError());
             return false;
@@ -50,7 +50,7 @@ namespace ng
         return true;
     }
 
-    // Deux colonnes centrees : [ - ][ champ ][ + ] pour chacune.
+    // Deux colonnes centrees : [ - ][ champ ][ + ] pour chacune
     float MenuScreen::colX(Field f) const
     {
         const float colW = kStepW + kStepGap + kFieldW + kStepGap + kStepW;
@@ -448,8 +448,7 @@ namespace ng
                     showPage(Page::Offline);
                     break;
                 case Page::NewOrLoad:
-                    showPage(pendingMode_ == GameMode::Host ? Page::Online
-                                                            : Page::Offline);
+                    showPage(pendingMode_ == GameMode::Host ? Page::Online : Page::Offline);
                     break;
                 case Page::Size:
                     showPage(Page::NewOrLoad);
@@ -588,7 +587,7 @@ namespace ng
                 const std::string &val = (f == Field::Width) ? draftW_ : draftH_;
 
                 drawStep(cx, kFieldY, "-");
-                drawField(cx + kStepW + kStepGap, kFieldY, kFieldW, label,                           val, focus_ == f);
+                drawField(cx + kStepW + kStepGap, kFieldY, kFieldW, label, val, focus_ == f);
                 drawStep(cx + kStepW + kStepGap + kFieldW + kStepGap, kFieldY, "+");
             }
             if (sizeError_)
@@ -605,10 +604,7 @@ namespace ng
             const bool opensSubmenu = (b.goPage >= 0) && !isBack;
 
             // Bleu : modes contre l'IA / hors ligne, rouge : modes a deux / reseau, gris : retour.
-            const bool blue = b.mode == GameMode::VsComputerEasy ||
-                              b.mode == GameMode::VsComputerHard ||
-                              b.goPage == static_cast<int>(Page::Computer) ||
-                              b.goPage == static_cast<int>(Page::Offline);
+            const bool blue = b.mode == GameMode::VsComputerEasy || b.mode == GameMode::VsComputerHard || b.goPage == static_cast<int>(Page::Computer) || b.goPage == static_cast<int>(Page::Offline);
             const Color accent = isBack ? kTextDim : (blue ? kP1 : kP2);
 
             setColor(renderer_, sel ? kPanelHi : kPanel);
@@ -646,9 +642,7 @@ namespace ng
             }
         }
 
-        centered(page_ == Page::Name ? "Texte : saisir   Retour arriere : effacer   Entree : valider" : page_ == Page::Main ? "Haut/Bas : choisir   Entree : valider   Echap : quitter"
-                                                                                                                            : "Haut/Bas : choisir   Entree : valider   Echap : retour",                  1.0f, kWinH - 28, kTextDim);
-
+        centered(page_ == Page::Name ? "Texte : saisir   Retour arriere : effacer   Entree : valider" : page_ == Page::Main ? "Haut/Bas : choisir   Entree : valider   Echap : quitter" : "Haut/Bas : choisir   Entree : valider   Echap : retour", 1.0f, kWinH - 28, kTextDim);
         SDL_RenderPresent(renderer_);
     }
 
