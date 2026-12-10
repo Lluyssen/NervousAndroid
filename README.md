@@ -54,6 +54,8 @@ Légende des schémas : **B** = base, **X** = carré adverse, **O** = carré du 
 5. En cas de déconnexion, le serveur envoie `PLAYER_LEFT` ; à la reconnexion, il renvoie `WELCOME` et `SNAPSHOT`, puis `PLAYER_RETURNED` aux autres.
 6. Si l'hôte quitte, les autres reçoivent `HOST_LEFT` et reviennent au menu.
 
+<img src="game.png" width="600" alt="Capture du jeu">
+
 ## Compilation et lancement
 
 Depuis la racine du projet :
