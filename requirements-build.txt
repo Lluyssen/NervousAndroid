@@ -1,0 +1,13 @@
+# Dependances de build Windows (projet C++ : pas de pip, versions figees ici et dans CMakeLists.txt)
+#
+# Outils (a installer sur la machine de build ; deja presents sur le runner GitHub windows-latest)
+cmake>=3.16                      # teste avec la version du runner windows-latest
+msvc=Visual Studio 2022 (v143), Desktop development with C++, x64
+powershell>=5.1                  # fourni avec Windows
+#
+# Bibliotheques (telechargees automatiquement par CMake, liees en statique)
+SDL3=4ff527aae587840d7d707f166d72e63d330caf85   # meme commit que le sous-module SDL du depot
+SDL3.sha256=bc451d78d19886b94792b9dd4faee5067594afe48fd39216f795c2e28f14c26c
+#
+# Runtime : MSVC statique (/MT) -> aucun VC++ Redistributable a installer
+# Reseau  : ws2_32 (Winsock 2, fourni par Windows)
