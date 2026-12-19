@@ -16,18 +16,34 @@ $PackageName = "Nervous-windows-x64"
 $DistDir = Join-Path "dist" $PackageName
 $ZipPath = Join-Path "dist" "$PackageName.zip"
 
+# Visual Studio avec le compilateur C++ x64 (sinon CMake se rabat sur NMake sans compilateur).
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vs = $null
+if (Test-Path $vswhere) {
+    $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+}
+if (-not $vs) {
+    throw "Compilateur C++ de Visual Studio introuvable. Installez Build Tools 2022 avec 'Developpement Desktop en C++' : winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget --override `"--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended`""
+}
+Write-Host "Visual Studio : $vs"
+
+# Un dossier de build configure avec un autre generateur (ex. NMake) bloquerait CMake : on le repart a neuf.
+$cache = Join-Path $BuildDir "CMakeCache.txt"
+if ((Test-Path $cache) -and -not (Select-String -Path $cache -Pattern "CMAKE_GENERATOR:INTERNAL=Visual Studio" -Quiet)) {
+    Write-Host "Ancien dossier $BuildDir (autre generateur) : suppression"
+    Remove-Item -Recurse -Force $BuildDir
+}
+
 # CMake : celui du PATH, sinon celui fourni avec Visual Studio (composant "Outils CMake C++").
 $CMake = (Get-Command cmake -ErrorAction SilentlyContinue).Source
 if (-not $CMake) {
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-    if (Test-Path $vswhere) {
-        $vs = & $vswhere -latest -products * -property installationPath
+    if ($vs) {
         $candidate = Join-Path "$vs" "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
         if ($vs -and (Test-Path $candidate)) { $CMake = $candidate }
     }
 }
 if (-not $CMake) {
-    throw "CMake introuvable. Installez-le : 'winget install --id Kitware.CMake -e' (ou https://cmake.org/download/, cocher 'Add CMake to the system PATH'), puis rouvrez le terminal."
+    throw "CMake introuvable. Installez-le : 'winget install --id Kitware.CMake -e --source winget' (ou https://cmake.org/download/, cocher 'Add CMake to the system PATH'), puis rouvrez le terminal."
 }
 Write-Host "CMake : $CMake"
 
