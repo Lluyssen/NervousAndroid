@@ -47,7 +47,12 @@ bool ServerProcess::start(int port, int width, int height, bool loadSave)
     stop();
     std::string cmd = "\"" + serverPath() + "\" " + std::to_string(port) + " " +
                       std::to_string(width) + " " + std::to_string(height) + (loadSave ? " LOAD" : "");
-    std::wstring wcmd(cmd.begin(), cmd.end()); // chemins ASCII attendus
+    // SDL_GetBasePath renvoie de l'UTF-8 : conversion propre (dossiers accentués acceptés).
+    const int wlen = MultiByteToWideChar(CP_UTF8, 0, cmd.c_str(), -1, nullptr, 0);
+    if (wlen <= 0)
+        return false;
+    std::wstring wcmd(static_cast<std::size_t>(wlen), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, cmd.c_str(), -1, wcmd.data(), wlen);
 
     STARTUPINFOW si{};
     si.cb = sizeof(si);
