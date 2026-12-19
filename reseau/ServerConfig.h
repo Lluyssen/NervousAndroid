@@ -12,5 +12,5 @@ namespace ng::server::cfg
     constexpr int PollTimeoutMs = 1000;
     constexpr int ListenBacklog = 8;
     constexpr std::chrono::seconds ReconnectDelay{60};
-    constexpr const char *SaveFile = "save.txt";
+    // Fichier de sauvegarde : voir ng::savePath() (core/SavePath.h).
 }

@@ -1,5 +1,6 @@
 #include "MenuScreen.h"
 #include "Types.h"
+#include "SavePath.h"
 #include <algorithm>
 #include <cmath>
 #include <cctype>
@@ -186,7 +187,7 @@ namespace ng
 
         case Page::NewOrLoad:
             add("Nouvelle partie", "Choisir la taille de la grille", GameMode::None, P(Page::Size));
-            if (std::ifstream("save.txt").good())
+            if (std::ifstream(toFsPath(savePath())).good())
                 add("Charger", "Reprendre la partie", pendingMode_, -1, false, true);
             add("< Retour", "", GameMode::None,                 P(pendingMode_ == GameMode::Host ? Page::Online : Page::Offline), true);
             break;

@@ -6,6 +6,7 @@
 #include "MenuScreen.h"
 #include "GameScreen.h"
 #include "Game.h"
+#include "SavePath.h"
 #include "ServerProcess.h"
 
 int main(int argc, char **argv)
@@ -72,7 +73,7 @@ int main(int argc, char **argv)
         if (load)
         {
             // "Charger" : 1 contre 1 ou Heberger. Le mode choisi dans le menu
-            auto loaded = ng::Game::loadFromFile("save.txt");
+            auto loaded = ng::Game::loadFromFile(ng::savePath());
             if (!loaded)
             {
                 SDL_Log("Chargement impossible");

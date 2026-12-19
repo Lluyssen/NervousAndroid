@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "Game_Internal.h"
 #include "Rules.h"
+#include "SavePath.h"
 #include <algorithm>
 #include <fstream>
 #include <iomanip>
@@ -19,7 +20,8 @@ namespace ng
 
     bool Game::saveToFile(const std::string &path, int mode, const std::vector<std::string> &playerNames) const
     {
-        std::ofstream f(path);
+        // Binaire : fins de ligne LF identiques sur toutes les plateformes.
+        std::ofstream f(toFsPath(path), std::ios::binary);
         if (!f)
             return false;
         f << "NERVOUS_SAVE " << kCurrentSaveVersion << '\n';
@@ -55,7 +57,7 @@ namespace ng
 
     std::optional<Game> Game::loadFromFile(const std::string &path)
     {
-        std::ifstream f(path);
+        std::ifstream f(toFsPath(path), std::ios::binary);
         if (!f)
             return std::nullopt;
         std::string tag, key;

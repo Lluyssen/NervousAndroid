@@ -1,4 +1,5 @@
 #include "GameScreen_Internal.h"
+#include "SavePath.h"
 #include <cstring>
 
 namespace ng
@@ -413,7 +414,7 @@ namespace ng
                     savedMsgUntil_ = SDL_GetTicks() + 30000;
                 }
             }
-            else if (game_.saveToFile("save.txt", static_cast<int>(mode_), std::vector<std::string>(playerNames_, playerNames_ + 4)))
+            else if (game_.saveToFile(savePath(), static_cast<int>(mode_), std::vector<std::string>(playerNames_, playerNames_ + 4)))
             {
                 saveStatus_ = "Partie sauvegardee.";
                 savedMsgUntil_ = SDL_GetTicks() + 4000;
