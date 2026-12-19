@@ -1,0 +1,20 @@
+# Sorties de build (l'exe est distribue via GitHub Actions / Releases, pas dans git)
+build/
+build-*/
+dist/
+out/
+_deps/
+CMakeFiles/
+CMakeCache.txt
+*.zip
+*.obj
+*.pdb
+*.ilk
+*.exe
+
+# Fichiers temporaires / editeurs
+*~
+\#*\#
+.vs/
+.vscode/
+valgrind.log
