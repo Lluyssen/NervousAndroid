@@ -1,0 +1,102 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [windows-port]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build (CMake + MSVC, SDL3 statique)
+        shell: pwsh
+        run: ./build_windows.ps1 -Config Release
+
+      - name: Verifier le contenu du bundle
+        shell: pwsh
+        run: |
+          $dist = "dist/Nervous-windows-x64"
+          Get-ChildItem $dist | Format-Table Name, Length
+          foreach ($f in @("nervous_game.exe", "nervous_server.exe")) {
+            if (-not (Test-Path "$dist/$f")) { throw "Manquant dans le bundle : $f" }
+          }
+          # Dependances DLL : seules des DLL systeme Windows sont attendues (pas de SDL3.dll, pas de VCRUNTIME).
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC" -Recurse -Filter dumpbin.exe | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1
+          foreach ($f in @("nervous_game.exe", "nervous_server.exe")) {
+            Write-Host "--- $f"
+            $deps = & $dumpbin.FullName /nologo /dependents "$dist/$f" | Where-Object { $_ -match '\.dll' } | ForEach-Object { $_.Trim() }
+            $deps | ForEach-Object { Write-Host "  $_" }
+            $bad = $deps | Where-Object { $_ -match '^(SDL|VCRUNTIME|MSVCP|api-ms-win-crt)' }
+            if ($bad) { throw "Dependance non autonome dans ${f}: $($bad -join ', ')" }
+          }
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $dist = Resolve-Path "dist/Nervous-windows-x64"
+          # 1. Le serveur demarre et accepte une connexion TCP sur le port 5000.
+          $srv = Start-Process "$dist/nervous_server.exe" -ArgumentList "5000 20 20" -PassThru -WorkingDirectory $env:RUNNER_TEMP
+          $ok = $false
+          for ($i = 0; $i -lt 20 -and -not $ok; $i++) {
+            Start-Sleep -Milliseconds 250
+            try { $c = [System.Net.Sockets.TcpClient]::new("127.0.0.1", 5000); $c.Close(); $ok = $true } catch {}
+          }
+          Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "nervous_server.exe n'accepte pas de connexion sur 5000" }
+          Write-Host "Serveur OK"
+          # 2. Le jeu demarre (fenetre SDL). Le runner n'a pas d'ecran interactif :
+          #    un arret immediat est signale mais ne fait pas echouer le build.
+          $game = Start-Process "$dist/nervous_game.exe" -PassThru
+          Start-Sleep -Seconds 5
+          if ($game.HasExited) {
+            Write-Warning "nervous_game.exe s'est arrete (code $($game.ExitCode)) : a verifier sur un vrai poste Windows"
+          } else {
+            Write-Host "Jeu toujours actif apres 5 s : OK"
+            Stop-Process -Id $game.Id -Force
+          }
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nervous-windows-x64
+          path: dist/Nervous-windows-x64/
+          if-no-files-found: error
+
+      - name: Garder le ZIP pour la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-zip
+          path: dist/Nervous-windows-x64.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-zip
+      - uses: actions/download-artifact@v8
+        with:
+          name: Nervous-windows-x64
+          path: exe
+      - name: Creer la GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            Nervous-windows-x64.zip
+            exe/nervous_game.exe
+            exe/nervous_server.exe
