@@ -1,9 +1,8 @@
 #include "GameServer.h"
 #include "Socket.h"
 
-#include <poll.h>
-#include <sys/socket.h>
-#include <unistd.h>
+#include "NetCompat.h"
+#include "SavePath.h"
 
 #include <iostream>
 #include <utility>
@@ -25,17 +24,18 @@ namespace ng::server
         for (auto &c : clients_)
             c.close();
         if (listenFd_ >= 0)
-            ::close(listenFd_);
+            net::sockClose(listenFd_);
     }
 
     bool GameServer::init()
     {
         if (loadSave_)
         {
-            auto loaded = Game::loadFromFile(cfg::SaveFile);
+            const std::string saveFile = savePath();
+            auto loaded = Game::loadFromFile(saveFile);
             if (!loaded)
             {
-                std::cerr << "Unable to load " << cfg::SaveFile << "\n";
+                std::cerr << "Unable to load " << saveFile << "\n";
                 return false;
             }
             game_ = std::make_unique<Game>(std::move(*loaded));
@@ -58,12 +58,12 @@ namespace ng::server
     {
         while (!shuttingDown_)
         {
-            pollfd fds[cfg::MaxSlots + 1]{};
-            fds[0] = {listenFd_, POLLIN, 0};
+            net::PollFd fds[cfg::MaxSlots + 1]{};
+            fds[0] = net::makePollFd(listenFd_, POLLIN);
             for (int i = 0; i < cfg::MaxSlots; ++i)
-                fds[i + 1] = {clients_[i].fd, POLLIN, 0};
+                fds[i + 1] = net::makePollFd(clients_[i].fd, POLLIN);
 
-            if (poll(fds, cfg::MaxSlots + 1, cfg::PollTimeoutMs) < 0)
+            if (net::sockPoll(fds, cfg::MaxSlots + 1, cfg::PollTimeoutMs) < 0)
                 continue;
 
             const bool startedAtPoll = started_;
@@ -88,7 +88,7 @@ namespace ng::server
 
     void GameServer::acceptNewClient()
     {
-        const int fd = accept(listenFd_, nullptr, nullptr);
+        const int fd = net::sockAccept(listenFd_);
         if (fd < 0)
             return;
 
@@ -128,7 +128,7 @@ namespace ng::server
         Client &c = clients_[i];
 
         char buffer[1024];
-        const ssize_t n = recv(c.fd, buffer, sizeof buffer, 0);
+        const auto n = net::sockRecv(c.fd, buffer, sizeof buffer);
         if (n <= 0)
         {
             onDisconnect(i);
@@ -398,7 +398,7 @@ namespace ng::server
         for (int seat = 0; seat < game_->playerCount(); ++seat)
             names.push_back(clients_[seat].name);
 
-        if (game_->saveToFile(cfg::SaveFile, cfg::MaxPlayers, names))
+        if (game_->saveToFile(savePath(), cfg::MaxPlayers, names))
             c.send("SAVED");
         else
             c.send("REJECT SAVE_FAILED");

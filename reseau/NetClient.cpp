@@ -1,12 +1,7 @@
 #include "NetClient.h"
 
-#include <arpa/inet.h>
-#include <fcntl.h>
-#include <netdb.h>
-#include <sys/socket.h>
-#include <unistd.h>
+#include "NetCompat.h"
 
-#include <cerrno>
 #include <cstring>
 #include <string>
 
@@ -18,6 +13,8 @@ bool NetClient::connectTo(const std::string& host, int port) {
     disconnect();
     disconnected_ = false;
     queue_.clear();
+    if (!netInit())
+        return false;
 
     addrinfo hints{};
     hints.ai_family = AF_INET;
@@ -26,19 +23,18 @@ bool NetClient::connectTo(const std::string& host, int port) {
     if (::getaddrinfo(host.c_str(), std::to_string(port).c_str(), &hints, &res) != 0)
         return false;
 
-    int fd = ::socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    int fd = sockOpen(res->ai_family, res->ai_socktype, res->ai_protocol);
     if (fd < 0) { ::freeaddrinfo(res); return false; }
 
-    if (::connect(fd, res->ai_addr, res->ai_addrlen) < 0) {
-        ::close(fd);
+    if (::connect(sockToNativeFd(fd), res->ai_addr, static_cast<SockLen>(res->ai_addrlen)) < 0) {
+        sockClose(fd);
         ::freeaddrinfo(res);
         return false;
     }
     ::freeaddrinfo(res);
 
     // Non bloquant apres la connexion
-    int flags = ::fcntl(fd, F_GETFL, 0);
-    ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    setNonBlocking(fd);
 
     fd_ = fd;
     inbuf_.clear();
@@ -46,7 +42,7 @@ bool NetClient::connectTo(const std::string& host, int port) {
 }
 
 void NetClient::disconnect() {
-    if (fd_ >= 0) ::close(fd_);
+    if (fd_ >= 0) sockClose(fd_);
     fd_ = -1;
     inbuf_.clear();
 }
@@ -54,7 +50,7 @@ void NetClient::disconnect() {
 void NetClient::pushDisconnected() {
     if (disconnected_) return;           // une seule fois
     disconnected_ = true;
-    if (fd_ >= 0) { ::close(fd_); fd_ = -1; }
+    if (fd_ >= 0) { sockClose(fd_); fd_ = -1; }
     inbuf_.clear();
 
     ServerMsg m;
@@ -67,7 +63,7 @@ std::optional<ServerMsg> NetClient::poll() {
     if (fd_ >= 0) {
         char buf[512];
         for (;;) {
-            ssize_t n = ::recv(fd_, buf, sizeof(buf), 0);
+            const auto n = sockRecv(fd_, buf, sizeof(buf));
             if (n > 0) {
                 inbuf_.append(buf, static_cast<size_t>(n));
                 if (inbuf_.size() > 1048576) {       // serveur qui deborde : on coupe
@@ -78,8 +74,9 @@ std::optional<ServerMsg> NetClient::poll() {
                 pushDisconnected();
                 break;
             } else {
-                if (errno == EAGAIN || errno == EWOULDBLOCK) break;
-                if (errno == EINTR) continue;
+                const int err = sockLastError();
+                if (sockWouldBlock(err)) break;
+                if (sockInterrupted(err)) continue;
                 pushDisconnected();               // vraie erreur reseau
                 break;
             }
@@ -112,8 +109,8 @@ bool NetClient::sendCommand(const std::string& command) {
     size_t off = 0;
     while (off < s.size())
     {
-        const ssize_t n = ::send(fd_, s.data() + off, s.size() - off, MSG_NOSIGNAL);
-        if (n < 0 && errno == EINTR)
+        const auto n = sockSend(fd_, s.data() + off, s.size() - off);
+        if (n < 0 && sockInterrupted(sockLastError()))
             continue;
         if (n <= 0)
         {
@@ -130,9 +127,10 @@ bool NetClient::send(const Action& a) {
     std::string s = encode(a) + "\n";
     size_t off = 0;
     while (off < s.size()) {
-        ssize_t n = ::send(fd_, s.data() + off, s.size() - off, MSG_NOSIGNAL);
-        if (n < 0 && errno == EINTR) continue;
-        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) continue; // buffer plein
+        const auto n = sockSend(fd_, s.data() + off, s.size() - off);
+        const int err = n < 0 ? sockLastError() : 0;
+        if (n < 0 && sockInterrupted(err)) continue;
+        if (n < 0 && sockWouldBlock(err)) continue; // buffer plein
         if (n <= 0) { pushDisconnected(); return false; }
         off += static_cast<size_t>(n);
     }

@@ -1,7 +1,6 @@
 #include "Client.h"
 
-#include <sys/socket.h>
-#include <unistd.h>
+#include "NetCompat.h"
 
 namespace ng::server
 {
@@ -15,7 +14,7 @@ namespace ng::server
 
         while (sent < data.size())
         {
-            const ssize_t n = ::send(fd, data.data() + sent, data.size() - sent, MSG_NOSIGNAL);
+            const auto n = net::sockSend(fd, data.data() + sent, data.size() - sent);
             if (n <= 0)
             {
                 close();
@@ -29,7 +28,7 @@ namespace ng::server
     void Client::close()
     {
         if (fd >= 0)
-            ::close(fd);
+            net::sockClose(fd);
         fd = -1;
         buf.clear();
     }

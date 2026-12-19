@@ -1,6 +1,8 @@
 #include "GameServer.h"
 
+#ifndef _WIN32
 #include <signal.h>
+#endif
 
 #include <cstdlib>
 #include <string>
@@ -12,7 +14,9 @@ int main(int argc, char **argv)
     const int height = argc > 3 ? std::atoi(argv[3]) : 20;
     const bool loadSave = argc > 4 && std::string(argv[4]) == "LOAD";
 
-    signal(SIGPIPE, SIG_IGN);
+#ifndef _WIN32
+    signal(SIGPIPE, SIG_IGN); // pas de SIGPIPE sous Windows
+#endif
 
     ng::server::GameServer server(port, width, height, loadSave);
     if (!server.init())
