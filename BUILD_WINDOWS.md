@@ -26,7 +26,7 @@ Pour jouer en ligne, le pare-feu Windows demande d'autoriser `nervous_server.exe
 Prérequis :
 - Windows 10/11 x64
 - Visual Studio 2022 ou Build Tools 2022, charge de travail « Développement Desktop en C++ »
-- CMake ≥ 3.16, dans le `PATH`
+- CMake ≥ 3.16 : `winget install --id Kitware.CMake -e`, puis rouvrir le terminal. À défaut, le script utilise le CMake fourni avec Visual Studio (composant « Outils CMake C++ pour Windows »).
 - Accès Internet au premier build : CMake télécharge SDL3
 
 Les versions figées sont listées dans [`requirements-build.txt`](requirements-build.txt). SDL3 utilise le commit du sous-module `SDL`, et le SHA-256 de l'archive est vérifié.
@@ -36,6 +36,8 @@ Commandes :
 ```bat
 build_windows.bat
 ```
+
+Depuis PowerShell, préfixer par `.\` : `.\build_windows.bat`.
 
 ou
 

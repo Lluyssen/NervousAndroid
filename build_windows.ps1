@@ -16,12 +16,27 @@ $PackageName = "Nervous-windows-x64"
 $DistDir = Join-Path "dist" $PackageName
 $ZipPath = Join-Path "dist" "$PackageName.zip"
 
+# CMake : celui du PATH, sinon celui fourni avec Visual Studio (composant "Outils CMake C++").
+$CMake = (Get-Command cmake -ErrorAction SilentlyContinue).Source
+if (-not $CMake) {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $vs = & $vswhere -latest -products * -property installationPath
+        $candidate = Join-Path "$vs" "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+        if ($vs -and (Test-Path $candidate)) { $CMake = $candidate }
+    }
+}
+if (-not $CMake) {
+    throw "CMake introuvable. Installez-le : 'winget install --id Kitware.CMake -e' (ou https://cmake.org/download/, cocher 'Add CMake to the system PATH'), puis rouvrez le terminal."
+}
+Write-Host "CMake : $CMake"
+
 Write-Host "== Configuration CMake ($Config, x64)"
-cmake -S . -B $BuildDir -A x64 -DNERVOUS_FETCH_SDL3=ON
+& $CMake -S . -B $BuildDir -A x64 -DNERVOUS_FETCH_SDL3=ON
 if ($LASTEXITCODE -ne 0) { throw "Echec de la configuration CMake" }
 
 Write-Host "== Compilation"
-cmake --build $BuildDir --config $Config --parallel
+& $CMake --build $BuildDir --config $Config --parallel
 if ($LASTEXITCODE -ne 0) { throw "Echec de la compilation" }
 
 Write-Host "== Assemblage de $DistDir"
