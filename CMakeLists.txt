@@ -69,6 +69,9 @@ target_link_libraries(nervous_server PRIVATE nervous_server_lib)
 # Interface graphique SDL3
 if(NERVOUS_FETCH_SDL3)
     include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW) # horodatage des fichiers extraits = date d'extraction
+    endif()
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
     set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
